@@ -18,7 +18,6 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(ROOT))
 
-import pgserver
 import psycopg2
 
 from analytics_firm import advisory, analytics, jobs, moex, sessions
@@ -304,6 +303,7 @@ def main():
     ch = Db(host=os.getenv("CH_HOST", "127.0.0.1"), port=int(os.getenv("CH_PORT", "8123")), database="demo")
     ch.create_schema()
     # данные PostgreSQL держим на диске Linux (NTFS не подходит для кластера); тот же сервер, что в start.sh
+    import pgserver
     srv = pgserver.get_server(os.getenv("PG_DATA", str(Path.home() / "advisory-stack" / "pgdata")),
                               cleanup_mode=None)
     admin = psycopg2.connect(srv.get_uri()); admin.autocommit = True

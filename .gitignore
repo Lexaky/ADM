@@ -4,4 +4,9 @@ __pycache__/
 .raw/
 junit.xml
 .env
+.env.local
 secrets.env
+.venv/
+advisory_firm/.venv/
+advisory_firm/.env.local
+*.log

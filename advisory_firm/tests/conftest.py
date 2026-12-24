@@ -144,8 +144,65 @@ MINIO = (os.getenv("MINIO_ENDPOINT", "127.0.0.1:39000"),
          os.getenv("MINIO_USER", "testadmin"), os.getenv("MINIO_PASSWORD", "testpass123"))
 
 
+class _ExternalPgServer:
+    def __init__(self, params):
+        self._params = dict(params)
+        self._prev_pgpassword = None
+        self._set_pgpassword = False
+        pwd = self._params.pop("password", None)
+        if pwd is not None:
+            # psycopg2 маскирует password в conn.dsn как password=xxx; передача через PGPASSWORD
+            # позволяет тестам повторно подключаться по psycopg2.connect(pg.dsn).
+            self._prev_pgpassword = os.environ.get("PGPASSWORD")
+            self._set_pgpassword = True
+            os.environ["PGPASSWORD"] = pwd
+
+    def get_uri(self, database=None):
+        import psycopg2.extensions
+        params = dict(self._params)
+        params["dbname"] = database or os.getenv("PG_ADMIN_DB", "postgres")
+        return psycopg2.extensions.make_dsn(**params)
+
+    def cleanup(self):
+        if self._set_pgpassword:
+            if self._prev_pgpassword is None:
+                os.environ.pop("PGPASSWORD", None)
+            else:
+                os.environ["PGPASSWORD"] = self._prev_pgpassword
+
+
+def _external_pg_params():
+    dsn = os.getenv("PG_DSN", "").strip()
+    if not dsn:
+        return None
+    try:
+        import psycopg2.extensions
+        params = psycopg2.extensions.parse_dsn(dsn)
+    except Exception:
+        return None
+    if os.getenv("PG_EXTERNAL", "").strip().lower() in ("1", "true", "yes"):
+        return params
+    host = params.get("host", "")
+    if host and not host.startswith("/"):
+        return params
+    return None
+
+
 @pytest.fixture(scope="session")
 def pg_server(tmp_path_factory):
+    params = _external_pg_params()
+    if params is not None:
+        srv = _ExternalPgServer(params)
+        try:
+            import psycopg2
+            conn = psycopg2.connect(srv.get_uri())
+            conn.close()
+        except Exception as e:
+            srv.cleanup()
+            pytest.skip(f"PostgreSQL недоступен: {e}")
+        yield srv
+        srv.cleanup()
+        return
     try:
         import pgserver
         srv = pgserver.get_server(tmp_path_factory.mktemp("pg"), cleanup_mode="stop")

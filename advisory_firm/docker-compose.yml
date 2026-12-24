@@ -1,0 +1,64 @@
+services:
+  clickhouse:
+    image: ${CH_IMAGE:-clickhouse/clickhouse-server:23.11-alpine}
+    restart: unless-stopped
+    ports:
+      - "127.0.0.1:${CH_PORT:-8124}:8123"
+    environment:
+      CLICKHOUSE_DB: service
+      CLICKHOUSE_DEFAULT_ACCESS_MANAGEMENT: "1"
+      TZ: ${CH_TZ:-Asia/Vladivostok}
+    ulimits:
+      nofile:
+        soft: 262144
+        hard: 262144
+    volumes:
+      - clickhouse_data:/var/lib/clickhouse
+      - clickhouse_logs:/var/log/clickhouse-server
+    healthcheck:
+      test: ["CMD", "clickhouse-client", "--query", "SELECT 1"]
+      interval: 5s
+      timeout: 5s
+      retries: 20
+
+  postgres:
+    image: ${PG_IMAGE:-postgres:15-alpine}
+    restart: unless-stopped
+    ports:
+      - "127.0.0.1:5433:5432"
+    environment:
+      POSTGRES_USER: ${PG_USER:-postgres}
+      POSTGRES_PASSWORD: ${PG_PASSWORD:-advisory}
+      POSTGRES_DB: ${PG_DB:-service}
+      TZ: ${CH_TZ:-Asia/Vladivostok}
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U ${PG_USER:-postgres} -d postgres"]
+      interval: 5s
+      timeout: 5s
+      retries: 20
+
+  minio:
+    image: ${MINIO_IMAGE:-minio/minio:latest}
+    restart: unless-stopped
+    command: server /data --console-address ":9001"
+    ports:
+      - "127.0.0.1:39010:9000"
+      - "127.0.0.1:39011:9001"
+    environment:
+      MINIO_ROOT_USER: ${MINIO_USER:-testadmin}
+      MINIO_ROOT_PASSWORD: ${MINIO_PASSWORD:-testpass123}
+    volumes:
+      - minio_data:/data
+    healthcheck:
+      test: ["CMD", "curl", "-fsS", "http://127.0.0.1:9000/minio/health/live"]
+      interval: 5s
+      timeout: 5s
+      retries: 20
+
+volumes:
+  clickhouse_data:
+  clickhouse_logs:
+  postgres_data:
+  minio_data:

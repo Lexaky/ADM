@@ -1,0 +1,854 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Отчёт по нагрузочному тестированию ADM · baseline</title>
+<style>
+:root{--bg:#f4f6f9;--card:#fff;--ink:#1e293b;--muted:#5b6b7f;--navy:#10243e;--teal:#1f7a7a;--gold:#b97d12;--line:#d5dce6;
+--ok:#17803d;--bad:#b42318;--run:#b97d12;--soft:#e9eff6;--code:#f1f4f8;--btn:#10243e;--btnink:#fff}
+:root[data-theme=dark]{--bg:#0e1726;--card:#16233a;--ink:#e2e8f0;--muted:#9fb0c5;--navy:#cfe0f5;
+--teal:#4fc3c3;--gold:#f0b44c;--line:#2b4263;--ok:#4ade80;--bad:#f87171;--run:#f0b44c;--soft:#1c2d47;--code:#101c30;--btn:#cfe0f5;--btnink:#0e1726}
+@media(prefers-color-scheme:dark){:root:not([data-theme=light]){--bg:#0e1726;--card:#16233a;--ink:#e2e8f0;--muted:#9fb0c5;--navy:#cfe0f5;
+--teal:#4fc3c3;--gold:#f0b44c;--line:#2b4263;--ok:#4ade80;--bad:#f87171;--run:#f0b44c;--soft:#1c2d47;--code:#101c30;--btn:#cfe0f5;--btnink:#0e1726}}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.52 Calibri,"Segoe UI",system-ui,sans-serif;overflow-x:hidden}
+header{padding:16px 24px;display:flex;flex-wrap:wrap;gap:12px;align-items:center;border-bottom:1px solid var(--line);background:var(--card)}
+header h1{font:700 21px Cambria,Georgia,serif;margin:0;color:var(--navy);margin-right:auto}
+.badge-row{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.chip{display:inline-flex;align-items:center;gap:6px;padding:3px 11px;border-radius:99px;background:var(--soft);font-size:12.5px;color:var(--ink);border:1px solid var(--line)}
+.chip b{color:var(--navy)}
+.theme-btn{border:1px solid var(--line);background:var(--soft);color:var(--navy);border-radius:8px;padding:5px 11px;font:600 12.5px inherit;cursor:pointer}
+.theme-btn:hover{background:var(--code)}
+main{max-width:1280px;margin:0 auto;padding:18px 20px 48px}
+section{margin-bottom:20px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:16px 18px}
+h2{margin:0 0 8px;font:700 18px Cambria,Georgia,serif;color:var(--navy);display:flex;flex-wrap:wrap;align-items:center;gap:8px}
+h3{margin:14px 0 8px;font-size:15px;color:var(--navy)}
+p{margin:6px 0 10px}
+.mut{color:var(--muted)}
+.kpi-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:10px;margin:12px 0}
+.kpi{background:var(--code);border:1px solid var(--line);border-left:4px solid var(--teal);border-radius:10px;padding:11px 13px}
+.kpi.warn{border-left-color:var(--gold)}
+.kpi.bad{border-left-color:var(--bad)}
+.kpi.ok{border-left-color:var(--ok)}
+.kpi small{display:block;font-size:12px;color:var(--muted)}
+.kpi b{display:block;font-size:21px;color:var(--navy);margin:2px 0;font-variant-numeric:tabular-nums}
+.kpi span{font-size:12px;color:var(--muted)}
+.verdict-box{border:1px solid var(--line);border-left:4px solid var(--gold);border-radius:10px;padding:12px 14px;background:var(--soft);margin:12px 0}
+.verdict-box b{color:var(--navy)}
+.viz-box{background:var(--code);border:1px solid var(--line);border-radius:10px;padding:12px;margin:12px 0}
+.viz{width:100%;max-width:100%;height:auto;display:block;overflow:visible}
+.tbl-wrap{overflow-x:auto;border:1px solid var(--line);border-radius:8px;margin:10px 0}
+table{border-collapse:collapse;width:100%;font-size:13px}
+th{background:var(--navy);color:var(--bg);text-align:left;padding:7px 10px;white-space:nowrap;font-weight:600}
+td{padding:7px 10px;border-bottom:1px solid var(--line);vertical-align:top}
+tr:nth-child(even) td{background:var(--code)}
+.num{font-variant-numeric:tabular-nums;white-space:nowrap}
+code{background:var(--code);padding:1px 5px;border-radius:5px;font:12px Consolas,monospace;color:var(--navy)}
+code.loc{font-size:11.2px;color:var(--teal)}
+pre{background:var(--code);border:1px solid var(--line);border-radius:8px;padding:10px 12px;overflow-x:auto;font:12.5px/1.45 Consolas,monospace;margin:8px 0;color:var(--ink)}
+.pill{display:inline-flex;align-items:center;padding:1px 8px;border-radius:99px;font-size:11.5px;font-weight:700;white-space:nowrap}
+.pill.ok{background:var(--soft);color:var(--ok);border:1px solid var(--ok)}
+.pill.bad{background:var(--soft);color:var(--bad);border:1px solid var(--bad)}
+.pill.run{background:var(--soft);color:var(--run);border:1px solid var(--run)}
+.pill.mut{background:var(--soft);color:var(--muted);border:1px solid var(--line)}
+.ok-txt{color:var(--ok);font-weight:600}
+.two-col{display:grid;grid-template-columns:repeat(auto-fit,minmax(320px,1fr));gap:14px}
+.note{border-left:3px solid var(--teal);background:var(--soft);padding:10px 12px;border-radius:0 8px 8px 0;font-size:13.5px;margin:10px 0}
+.toc{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:16px}
+.toc a{text-decoration:none;color:var(--navy);background:var(--card);border:1px solid var(--line);border-radius:8px;padding:5px 11px;font-size:13px;font-weight:600}
+.toc a:hover{background:var(--soft)}
+@media(max-width:720px){header{padding:12px 14px}main{padding:12px 12px 36px}.kpi b{font-size:18px}}
+</style>
+</head>
+<body>
+<header>
+  <h1>Нагрузочное тестирование ADM · отчёт (baseline)</h1>
+  <div class="badge-row">
+    <span class="chip">Прогон: <b>405.12 с</b></span>
+    <span class="chip">Ошибки HTTP: <b>0</b></span>
+    <span class="chip">ClickHouse <b>23.11.5.29</b> · PG <b>15.18</b></span>
+    <button type="button" class="theme-btn" id="themeToggle" onclick="toggleTheme()">Сменить тему</button>
+  </div>
+</header>
+<main>
+  <nav class="toc" aria-label="Разделы отчёта">
+    <a href="#summary">1. Резюме и KPI</a>
+    <a href="#architecture">2. Схема точки входа</a>
+    <a href="#chart1">3. Step-Up (c=1..32)</a>
+    <a href="#chart2">4. Stage Breakdown</a>
+    <a href="#chart3">5. Матрица батчей</a>
+    <a href="#chart4">6. Онлайн-свечи</a>
+    <a href="#chart5">7. Объём 100k и Mixed</a>
+    <a href="#bottlenecks">8. 10 узких мест и план</a>
+    <a href="#passport">9. Стенд и воспроизведение</a>
+  </nav>
+
+  <!-- 1. Резюме и KPI -->
+  <section id="summary" class="card">
+    <h2>1. Резюме и ключевые KPI (baseline до оптимизаций)</h2>
+    <p class="mut">Исходные данные: <code>advisory_firm/loadtest/results_baseline.json</code> · 0 изменённых строк продуктового кода и схем БД · старт <code>2026-12-19T06:32:59Z</code>, финиш <code>2026-12-19T06:39:38Z</code>.</p>
+    <div class="kpi-grid">
+      <div class="kpi bad">
+        <small>Потолок пропускной способности</small>
+        <b>6.02 RPS</b>
+        <span>Пик на c=16 (1 085.0 acc. trades/s); c=32: спад до 5.88 RPS</span>
+      </div>
+      <div class="kpi bad">
+        <small>Задержка в насыщении (c=32)</small>
+        <b>p50 5.54 с</b>
+        <span>p95 = 6.71 с · p99 = 6.98 с</span>
+      </div>
+      <div class="kpi warn">
+        <small>Одиночная сделка (batch=1)</small>
+        <b>2.42 RPS</b>
+        <span>2.42 trades/s · p50 = 399.0 мс</span>
+      </div>
+      <div class="kpi ok">
+        <small>Макс. батч (batch=2000 clean)</small>
+        <b>2 822.5 tr/s</b>
+        <span>1.41 RPS · p50 = 618.9 мс</span>
+      </div>
+      <div class="kpi warn">
+        <small>Деградация butterfly (10k → 100k)</small>
+        <b>2.53×</b>
+        <span>p50: 398.4 → 1 008.5 мс</span>
+      </div>
+      <div class="kpi bad">
+        <small>Mixed OLTP/OLAP на 100k</small>
+        <b>5.4× / 1.95–3.08×</b>
+        <span>Writers p50 = 2 549.3 мс; Readers 1.95–3.08×</span>
+      </div>
+      <div class="kpi warn">
+        <small>Раздувание agg_ohlcv_1m (?candles=1)</small>
+        <b>до 5.0×</b>
+        <span>2 650 физ. строк vs 530 FINAL (5 партов)</span>
+      </div>
+      <div class="kpi">
+        <small>CPU БД под стрессом (c=1..32)</small>
+        <b>PG 0.01–0.02%</b>
+        <span>CH 1.50–23.68% · MinIO 0.00–1.48% · PG peak 32/100</span>
+      </div>
+    </div>
+    <div class="verdict-box">
+      <b>Главный диагноз baseline:</b> СУБД и объектное хранилище практически простаивают по CPU (<code>PG 0.01–0.02%</code>, <code>CH 1.50–23.68%</code>, <code>MinIO 0.00–1.48%</code>),
+      но пропускная способность упирается в потолок <b>6.02 RPS</b> уже при 16 потоках. Основную задержку создают <b>72.7% накладных расходов</b>
+      синхронного Python-слоя на каждый запрос: пересоздание клиентов CH/PG/MinIO с DDL, 2× вызов <code>counts()</code> с полным <code>list_objects</code>, двойной full-scan <code>market_trades</code>, N+1 вставки в PG <code>quarantine</code> и линейный рост открытых PG-соединений 1:1 к числу воркеров.
+    </div>
+  </section>
+
+  <!-- 2. Схема точки входа -->
+  <section id="architecture" class="card">
+    <h2>2. Точка входа: лог биржевых сделок → 9 таблиц и хранилищ</h2>
+    <p>Каждый вызов <code>POST /api/ingest</code> проходит через <b>MinIO</b>, <b>PostgreSQL</b> и <b>ClickHouse</b>, выполняя <b>20–21 запрос к CH</b> (22–23 при <code>?candles=1</code> + 1 DDL), <b>6 + R запросов к PG</b> и <b>6+ HTTP-вызовов к MinIO</b>.</p>
+    <div class="viz-box"><svg class="viz" viewBox="0 0 980 432" role="img" aria-label="Схема прохождения лога биржевых сделок через 9 таблиц и хранилищ">
+  <defs>
+    <marker id="arr" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+      <path d="M0,1 L9,5 L0,9 z" fill="var(--teal)"/>
+    </marker>
+    <marker id="arrGold" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+      <path d="M0,1 L9,5 L0,9 z" fill="var(--gold)"/>
+    </marker>
+    <marker id="arrBad" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+      <path d="M0,1 L9,5 L0,9 z" fill="var(--bad)"/>
+    </marker>
+  </defs>
+
+  <!-- Заголовки колонок -->
+  <text x="100" y="20" text-anchor="middle" fill="var(--muted)" font-size="11" font-weight="700" letter-spacing="0.06em">1. ТОЧКА ВХОДА</text>
+  <text x="342" y="20" text-anchor="middle" fill="var(--muted)" font-size="11" font-weight="700" letter-spacing="0.06em">2. СЕРВИС PYTHON (HTTP :8765)</text>
+  <text x="735" y="20" text-anchor="middle" fill="var(--muted)" font-size="11" font-weight="700" letter-spacing="0.06em">3. ХРАНИЛИЩА (9 ТАБЛИЦ / БАКЕТОВ)</text>
+
+  <!-- Блок 1: Входной поток -->
+  <rect x="14" y="36" width="176" height="148" rx="10" fill="var(--card)" stroke="var(--navy)" stroke-width="1.8"/>
+  <rect x="14" y="36" width="176" height="28" rx="10" fill="var(--navy)"/>
+  <rect x="14" y="52" width="176" height="12" fill="var(--navy)"/>
+  <text x="102" y="54" text-anchor="middle" fill="var(--bg)" font-size="12" font-weight="700">POST /api/ingest</text>
+  <text x="26" y="84" fill="var(--ink)" font-size="11.5" font-weight="600">Лог биржевых сделок</text>
+  <text x="26" y="102" fill="var(--muted)" font-size="10.5">• JSON / JSONL (7 полей)</text>
+  <text x="26" y="118" fill="var(--muted)" font-size="10.5">• До 5 000 строк / 1.5 МБ</text>
+  <text x="26" y="134" fill="var(--muted)" font-size="10.5">• Сессия 20990103 · SBER</text>
+  <text x="26" y="150" fill="var(--muted)" font-size="10.5">• Флаги: ?dry=1, ?candles=1</text>
+  <text x="26" y="168" fill="var(--teal)" font-size="10.5" font-weight="600">• 6 правил reject + dedup</text>
+
+  <!-- Блок 1b: OLAP-читатели -->
+  <rect x="14" y="236" width="176" height="176" rx="10" fill="var(--card)" stroke="var(--gold)" stroke-width="1.6"/>
+  <rect x="14" y="236" width="176" height="28" rx="10" fill="var(--gold)"/>
+  <rect x="14" y="252" width="176" height="12" fill="var(--gold)"/>
+  <text x="102" y="254" text-anchor="middle" fill="#fff" font-size="12" font-weight="700">OLAP-чтения</text>
+  <text x="26" y="284" fill="var(--ink)" font-size="11" font-weight="600">GET /api/market/sessions</text>
+  <text x="26" y="298" fill="var(--muted)" font-size="10">agg_ohlcv FINAL + full GROUP BY</text>
+  <text x="26" y="318" fill="var(--ink)" font-size="11" font-weight="600">GET /api/market/butterfly</text>
+  <text x="26" y="332" fill="var(--muted)" font-size="10">row_number OVER + выгрузка в Py</text>
+  <text x="26" y="352" fill="var(--ink)" font-size="11" font-weight="600">GET /api/market/twins</text>
+  <text x="26" y="366" fill="var(--muted)" font-size="10">agg_ohlcv FINAL + GIL окна/ДИ</text>
+  <text x="26" y="386" fill="var(--ink)" font-size="11" font-weight="600">GET /api/tables</text>
+  <text x="26" y="400" fill="var(--muted)" font-size="10">count(*) по 16 PG + 11 CH</text>
+
+  <!-- Блок 2: Конвейер Python -->
+  <rect x="226" y="36" width="232" height="202" rx="10" fill="var(--card)" stroke="var(--teal)" stroke-width="1.8"/>
+  <rect x="226" y="36" width="232" height="28" rx="10" fill="var(--teal)"/>
+  <rect x="226" y="52" width="232" height="12" fill="var(--teal)"/>
+  <text x="342" y="54" text-anchor="middle" fill="#fff" font-size="12" font-weight="700">Конвейер ingest (синхронный)</text>
+  <text x="238" y="82" fill="var(--ink)" font-size="11">1. app.py:434 → sandbox.py:134</text>
+  <text x="238" y="99" fill="var(--muted)" font-size="10.5">2× counts() before/after (CH+PG+S3)</text>
+  <text x="238" y="118" fill="var(--ink)" font-size="11">2. stack.py:70 → loader.py:30</text>
+  <text x="238" y="135" fill="var(--muted)" font-size="10.5">2× classify_rows() + 2× _existing_ids()</text>
+  <text x="238" y="154" fill="var(--ink)" font-size="11">3. analytics.py:10 (если ?candles=1)</text>
+  <text x="238" y="171" fill="var(--muted)" font-size="10.5">build_ohlcv() — полный пересчёт сессии</text>
+  <rect x="236" y="184" width="212" height="44" rx="7" fill="var(--soft)" stroke="var(--bad)" stroke-dasharray="4 3"/>
+  <text x="342" y="201" text-anchor="middle" fill="var(--bad)" font-size="10.5" font-weight="700">⚠ На каждый запрос: новые CH/PG/S3</text>
+  <text x="342" y="217" text-anchor="middle" fill="var(--bad)" font-size="10.5" font-weight="700">клиенты + CREATE DATABASE IF NOT EXISTS</text>
+
+  <!-- Блок 2b: Бюджет запросов за 1 батч -->
+  <rect x="226" y="256" width="232" height="156" rx="10" fill="var(--code)" stroke="var(--line)" stroke-width="1.4"/>
+  <text x="342" y="278" text-anchor="middle" fill="var(--navy)" font-size="12" font-weight="700">Бюджет на 1 POST /api/ingest</text>
+  <text x="240" y="302" fill="var(--ink)" font-size="11.5"><tspan font-weight="700" fill="var(--teal)">20–21</tspan> запросов к ClickHouse</text>
+  <text x="240" y="318" fill="var(--muted)" font-size="10.5">(22–23 при ?candles=1 + 1 DDL)</text>
+  <text x="240" y="340" fill="var(--ink)" font-size="11.5"><tspan font-weight="700" fill="var(--gold)">6 + R</tspan> запросов к PostgreSQL</text>
+  <text x="240" y="356" fill="var(--muted)" font-size="10.5">(где R — число отклонённых строк)</text>
+  <text x="240" y="378" fill="var(--ink)" font-size="11.5"><tspan font-weight="700" fill="var(--bad)">6+</tspan> HTTP-вызовов к MinIO (S3)</text>
+  <text x="240" y="394" fill="var(--muted)" font-size="10.5">(3× bucket_exists + 2× list_objects + put)</text>
+
+  <!-- Блок 3a: MinIO -->
+  <rect x="504" y="36" width="462" height="66" rx="10" fill="var(--card)" stroke="var(--bad)" stroke-width="1.5"/>
+  <text x="518" y="56" fill="var(--navy)" font-size="12" font-weight="700">MinIO (S3) · бакет raw-market</text>
+  <text x="954" y="56" text-anchor="end" fill="var(--bad)" font-size="10.5" font-weight="700">O(total_batches) на запрос</text>
+  <text x="518" y="75" fill="var(--ink)" font-size="10.8">R: 3× bucket_exists + <tspan font-weight="700" fill="var(--bad)">2× list_objects("sandbox-", recursive=True)</tspan></text>
+  <text x="518" y="91" fill="var(--muted)" font-size="10.5">W: 1× put_object(sandbox-&lt;ms&gt;.jsonl) с маскированием запрещённых полей (***)</text>
+
+  <!-- Блок 3b: PostgreSQL -->
+  <rect x="504" y="114" width="462" height="84" rx="10" fill="var(--card)" stroke="var(--gold)" stroke-width="1.5"/>
+  <text x="518" y="134" fill="var(--navy)" font-size="12" font-weight="700">PostgreSQL 15 (max_connections = 100)</text>
+  <text x="954" y="134" text-anchor="end" fill="var(--gold)" font-size="10.5" font-weight="700">Без пула · N+1 на браке</text>
+  <rect x="516" y="144" width="214" height="44" rx="7" fill="var(--code)" stroke="var(--line)"/>
+  <text x="526" y="161" fill="var(--navy)" font-size="11" font-weight="700">ingest_jobs</text>
+  <text x="526" y="177" fill="var(--muted)" font-size="10">2× R (LIKE 'sandbox-%'), 1× W INSERT</text>
+  <rect x="740" y="144" width="214" height="44" rx="7" fill="var(--code)" stroke="var(--bad)"/>
+  <text x="750" y="161" fill="var(--navy)" font-size="11" font-weight="700">quarantine</text>
+  <text x="750" y="177" fill="var(--bad)" font-size="10" font-weight="600">3× R + R× W (INSERT в цикле N+1)</text>
+
+  <!-- Блок 3c: ClickHouse (6 таблиц) -->
+  <rect x="504" y="210" width="462" height="202" rx="10" fill="var(--card)" stroke="var(--teal)" stroke-width="1.6"/>
+  <text x="518" y="230" fill="var(--navy)" font-size="12" font-weight="700">ClickHouse 23.11 (6 таблиц на пути ingest + OLAP)</text>
+  <text x="954" y="230" text-anchor="end" fill="var(--teal)" font-size="10.5" font-weight="700">MergeTree / ReplacingMergeTree</text>
+
+  <!-- Ряд 1 -->
+  <rect x="516" y="242" width="214" height="48" rx="7" fill="var(--code)" stroke="var(--line)"/>
+  <text x="526" y="259" fill="var(--navy)" font-size="11" font-weight="700">ref_sessions</text>
+  <text x="526" y="274" fill="var(--muted)" font-size="9.8">4× R (ensure + 2× window FINAL)</text>
+  <text x="526" y="285" fill="var(--muted)" font-size="9.2">ReplacingMergeTree</text>
+
+  <rect x="740" y="242" width="214" height="48" rx="7" fill="var(--code)" stroke="var(--line)"/>
+  <text x="750" y="259" fill="var(--navy)" font-size="11" font-weight="700">ref_session_instruments</text>
+  <text x="750" y="274" fill="var(--muted)" font-size="9.8">2× R (admitted_pairs FINAL)</text>
+  <text x="750" y="285" fill="var(--muted)" font-size="9.2">ReplacingMergeTree</text>
+
+  <!-- Ряд 2 -->
+  <rect x="516" y="298" width="214" height="48" rx="7" fill="var(--code)" stroke="var(--bad)"/>
+  <text x="526" y="315" fill="var(--navy)" font-size="11" font-weight="700">market_trades</text>
+  <text x="526" y="330" fill="var(--bad)" font-size="9.8" font-weight="600">4× R (2× full-scan dedup) · 1× W</text>
+  <text x="526" y="341" fill="var(--muted)" font-size="9.2">MergeTree · источник butterfly/sessions</text>
+
+  <rect x="740" y="298" width="214" height="48" rx="7" fill="var(--code)" stroke="var(--line)"/>
+  <text x="750" y="315" fill="var(--navy)" font-size="11" font-weight="700">ingest_batches</text>
+  <text x="750" y="330" fill="var(--muted)" font-size="9.8">3× R (LIKE + _batch_seen) · 1× W</text>
+  <text x="750" y="341" fill="var(--muted)" font-size="9.2">MergeTree ORDER BY batch_id</text>
+
+  <!-- Ряд 3 -->
+  <rect x="516" y="354" width="214" height="48" rx="7" fill="var(--code)" stroke="var(--line)"/>
+  <text x="526" y="371" fill="var(--navy)" font-size="11" font-weight="700">ingest_rejects</text>
+  <text x="526" y="386" fill="var(--muted)" font-size="9.8">3× R (LIKE + readback) · 1× W</text>
+  <text x="526" y="397" fill="var(--muted)" font-size="9.2">MergeTree ORDER BY (batch_id, row_no)</text>
+
+  <rect x="740" y="354" width="214" height="48" rx="7" fill="var(--code)" stroke="var(--gold)"/>
+  <text x="750" y="371" fill="var(--navy)" font-size="11" font-weight="700">agg_ohlcv_1m</text>
+  <text x="750" y="386" fill="var(--gold)" font-size="9.8" font-weight="600">2× R FINAL; ?candles: +W full +R</text>
+  <text x="750" y="397" fill="var(--muted)" font-size="9.2">ReplacingMergeTree (до 5× раздувания)</text>
+
+  <!-- Стрелки -->
+  <line x1="190" y1="110" x2="221" y2="110" stroke="var(--teal)" stroke-width="2.2" marker-end="url(#arr)"/>
+  <path d="M458,86 C480,86 480,69 499,69" fill="none" stroke="var(--bad)" stroke-width="1.8" marker-end="url(#arrBad)"/>
+  <path d="M458,128 C482,128 482,155 499,155" fill="none" stroke="var(--gold)" stroke-width="1.8" marker-end="url(#arrGold)"/>
+  <path d="M458,166 C484,166 484,295 499,295" fill="none" stroke="var(--teal)" stroke-width="2.0" marker-end="url(#arr)"/>
+  <!-- OLAP стрелка в ClickHouse -->
+  <path d="M190,412 L190,422 L482,422 L482,365 L499,365" fill="none" stroke="var(--gold)" stroke-width="1.6" stroke-dasharray="5 3" marker-end="url(#arrGold)"/>
+</svg></div>
+    <div class="tbl-wrap">
+      <table>
+        <thead><tr><th>Хранилище</th><th>Таблица / Бакет</th><th>Операции за 1 POST /api/ingest</th><th>Движок / Индекс / Примечание</th></tr></thead>
+        <tbody><tr><td><b>ClickHouse</b></td><td><code>ref_sessions</code></td><td>4× R (ensure, 2× session_windows, FINAL)</td><td>ReplacingMergeTree ORDER BY session_id</td></tr><tr><td><b>ClickHouse</b></td><td><code>ref_session_instruments</code></td><td>2× R (admitted_pairs, FINAL)</td><td>ReplacingMergeTree ORDER BY (session_id, ticker_id)</td></tr><tr><td><b>ClickHouse</b></td><td><code>market_trades</code></td><td>4× R (before/after + 2× full-scan dedup), 1× W INSERT</td><td>MergeTree ORDER BY (session_id, ticker_id, event_time, source_id, event_id)</td></tr><tr><td><b>ClickHouse</b></td><td><code>ingest_batches</code></td><td>3× R (before/after LIKE &#x27;sandbox-%&#x27; + _batch_seen), 1× W INSERT</td><td>MergeTree ORDER BY batch_id</td></tr><tr><td><b>ClickHouse</b></td><td><code>ingest_rejects</code></td><td>3× R (before/after LIKE + readback), 1× W INSERT (при браке)</td><td>MergeTree ORDER BY (batch_id, row_no)</td></tr><tr><td><b>ClickHouse</b></td><td><code>agg_ohlcv_1m</code></td><td>2× R FINAL; с ?candles=1: +1× W full-rebuild, +1× R FINAL</td><td>ReplacingMergeTree(computed_at) ORDER BY (ticker_id, session_id, minute)</td></tr><tr><td><b>PostgreSQL</b></td><td><code>ingest_jobs</code></td><td>2× R (LIKE &#x27;sandbox-%&#x27;), 1× W INSERT ON CONFLICT DO NOTHING</td><td>PK (batch_id VARCHAR(80))</td></tr><tr><td><b>PostgreSQL</b></td><td><code>quarantine</code></td><td>3× R (2× LIKE + readback), R× W (INSERT в цикле N+1)</td><td>PK (batch_id, row_no), FK → ingest_jobs</td></tr><tr><td><b>MinIO (S3)</b></td><td><code>raw-market</code></td><td>3× bucket_exists + 2× list_objects(&#x27;sandbox-&#x27;), 1× put_object</td><td>Объекты sandbox-&lt;ms&gt;.jsonl (маскирование запрещённых ID)</td></tr></tbody>
+      </table>
+    </div>
+  </section>
+
+  <!-- 3. График 1: Step-Up -->
+  <section id="chart1" class="card">
+    <h2>3. График 1 · Сценарий 4: Step-Up стресс до насыщения (c = 1 → 32)</h2>
+    <p class="mut">Окно 15 с на каждую ступень, <code>batch=200</code> (90% valid / 5% dup / 5% reject) + 1 фоновый OLAP-читатель (<code>butterfly</code> + <code>sessions</code>). Потолок достигнут на <b>c=16 (6.02 RPS)</b>, на c=32 рост пропускной способности прекращается при росте p50 до <b>5 539.5 мс</b>.</p>
+    <div class="viz-box"><svg class="viz" viewBox="0 0 960 365" role="img" aria-label="Step-Up Concurrency: RPS, соединения PG и latency p50/p95/p99">
+<text x="239.0" y="22" text-anchor="middle" fill="var(--navy)" font-size="13" font-weight="700">1A. Пропускная способность (RPS) и пик соединений PG</text>
+<text x="735" y="22" text-anchor="middle" fill="var(--navy)" font-size="13" font-weight="700">1B. Задержка записи p50 / p95 / p99 (мс)</text>
+<text x="54" y="40" fill="var(--teal)" font-size="10.5" font-weight="600">ok RPS (столбцы)</text>
+<text x="424" y="40" text-anchor="end" fill="var(--gold)" font-size="10.5" font-weight="600">PG peak conn (линия, max=100)</text>
+<line x1="54" y1="282.0" x2="424" y2="282.0" stroke="var(--line)" stroke-opacity="0.7"/>
+<text x="47" y="286.0" text-anchor="end" fill="var(--muted)" font-size="10.5">0</text>
+<line x1="54" y1="224.5" x2="424" y2="224.5" stroke="var(--line)" stroke-opacity="0.7"/>
+<text x="47" y="228.5" text-anchor="end" fill="var(--muted)" font-size="10.5">2</text>
+<line x1="54" y1="167.0" x2="424" y2="167.0" stroke="var(--line)" stroke-opacity="0.7"/>
+<text x="47" y="171.0" text-anchor="end" fill="var(--muted)" font-size="10.5">4</text>
+<line x1="54" y1="109.5" x2="424" y2="109.5" stroke="var(--line)" stroke-opacity="0.7"/>
+<text x="47" y="113.5" text-anchor="end" fill="var(--muted)" font-size="10.5">6</text>
+<line x1="54" y1="52.0" x2="424" y2="52.0" stroke="var(--line)" stroke-opacity="0.7"/>
+<text x="47" y="56.0" text-anchor="end" fill="var(--muted)" font-size="10.5">8</text>
+<text x="431" y="286.0" text-anchor="start" fill="var(--gold)" font-size="10.5">0</text>
+<text x="431" y="228.5" text-anchor="start" fill="var(--gold)" font-size="10.5">10</text>
+<text x="431" y="171.0" text-anchor="start" fill="var(--gold)" font-size="10.5">20</text>
+<text x="431" y="113.5" text-anchor="start" fill="var(--gold)" font-size="10.5">30</text>
+<text x="431" y="56.0" text-anchor="start" fill="var(--gold)" font-size="10.5">40</text>
+<rect x="69.8" y="246.7" width="30" height="35.3" rx="4" fill="var(--teal)" fill-opacity="0.85"/>
+<text x="84.8" y="260.7" text-anchor="middle" fill="#fff" font-size="10" font-weight="700">1.23</text>
+<text x="84.8" y="300" text-anchor="middle" fill="var(--ink)" font-size="11" font-weight="600">c=1</text>
+<rect x="131.5" y="207.4" width="30" height="74.6" rx="4" fill="var(--teal)" fill-opacity="0.85"/>
+<text x="146.5" y="221.4" text-anchor="middle" fill="#fff" font-size="10" font-weight="700">2.60</text>
+<text x="146.5" y="300" text-anchor="middle" fill="var(--ink)" font-size="11" font-weight="600">c=2</text>
+<rect x="193.2" y="201.6" width="30" height="80.4" rx="4" fill="var(--teal)" fill-opacity="0.85"/>
+<text x="208.2" y="215.6" text-anchor="middle" fill="#fff" font-size="10" font-weight="700">2.80</text>
+<text x="208.2" y="300" text-anchor="middle" fill="var(--ink)" font-size="11" font-weight="600">c=4</text>
+<rect x="254.8" y="181.0" width="30" height="101.0" rx="4" fill="var(--teal)" fill-opacity="0.85"/>
+<text x="269.8" y="195.0" text-anchor="middle" fill="#fff" font-size="10" font-weight="700">3.51</text>
+<text x="269.8" y="300" text-anchor="middle" fill="var(--ink)" font-size="11" font-weight="600">c=8</text>
+<rect x="316.5" y="108.8" width="30" height="173.2" rx="4" fill="var(--ok)" fill-opacity="0.85"/>
+<text x="331.5" y="122.8" text-anchor="middle" fill="#fff" font-size="10" font-weight="700">6.02</text>
+<text x="331.5" y="100.8" text-anchor="middle" fill="var(--ok)" font-size="10" font-weight="700">★ пик</text>
+<text x="331.5" y="300" text-anchor="middle" fill="var(--ink)" font-size="11" font-weight="600">c=16</text>
+<rect x="378.2" y="113.0" width="30" height="169.0" rx="4" fill="var(--teal)" fill-opacity="0.85"/>
+<text x="393.2" y="127.0" text-anchor="middle" fill="#fff" font-size="10" font-weight="700">5.88</text>
+<text x="393.2" y="300" text-anchor="middle" fill="var(--ink)" font-size="11" font-weight="600">c=32</text>
+<polyline points="84.8,270.5 146.5,270.5 208.2,253.2 269.8,236.0 331.5,190.0 393.2,98.0" fill="none" stroke="var(--gold)" stroke-width="2.5" stroke-linejoin="round"/>
+<circle cx="84.8" cy="270.5" r="4" fill="var(--gold)" stroke="var(--card)" stroke-width="1.5"/>
+<text x="103.8" y="273.5" text-anchor="start" fill="var(--gold)" font-size="10.5" font-weight="700" paint-order="stroke" stroke="var(--code)" stroke-width="3.5">2</text>
+<circle cx="146.5" cy="270.5" r="4" fill="var(--gold)" stroke="var(--card)" stroke-width="1.5"/>
+<text x="146.5" y="260.5" text-anchor="middle" fill="var(--gold)" font-size="10.5" font-weight="700" paint-order="stroke" stroke="var(--code)" stroke-width="3.5">2</text>
+<circle cx="208.2" cy="253.2" r="4" fill="var(--gold)" stroke="var(--card)" stroke-width="1.5"/>
+<text x="208.2" y="243.2" text-anchor="middle" fill="var(--gold)" font-size="10.5" font-weight="700" paint-order="stroke" stroke="var(--code)" stroke-width="3.5">5</text>
+<circle cx="269.8" cy="236.0" r="4" fill="var(--gold)" stroke="var(--card)" stroke-width="1.5"/>
+<text x="269.8" y="226.0" text-anchor="middle" fill="var(--gold)" font-size="10.5" font-weight="700" paint-order="stroke" stroke="var(--code)" stroke-width="3.5">8</text>
+<circle cx="331.5" cy="190.0" r="4" fill="var(--gold)" stroke="var(--card)" stroke-width="1.5"/>
+<text x="331.5" y="180.0" text-anchor="middle" fill="var(--gold)" font-size="10.5" font-weight="700" paint-order="stroke" stroke="var(--code)" stroke-width="3.5">16</text>
+<circle cx="393.2" cy="98.0" r="4" fill="var(--gold)" stroke="var(--card)" stroke-width="1.5"/>
+<text x="393.2" y="88.0" text-anchor="middle" fill="var(--gold)" font-size="10.5" font-weight="700" paint-order="stroke" stroke="var(--code)" stroke-width="3.5">32</text>
+<line x1="538" y1="282.0" x2="930" y2="282.0" stroke="var(--line)" stroke-opacity="0.7"/>
+<text x="530" y="286.0" text-anchor="end" fill="var(--muted)" font-size="10.5">0</text>
+<line x1="538" y1="224.5" x2="930" y2="224.5" stroke="var(--line)" stroke-opacity="0.7"/>
+<text x="530" y="228.5" text-anchor="end" fill="var(--muted)" font-size="10.5">2 000</text>
+<line x1="538" y1="167.0" x2="930" y2="167.0" stroke="var(--line)" stroke-opacity="0.7"/>
+<text x="530" y="171.0" text-anchor="end" fill="var(--muted)" font-size="10.5">4 000</text>
+<line x1="538" y1="109.5" x2="930" y2="109.5" stroke="var(--line)" stroke-opacity="0.7"/>
+<text x="530" y="113.5" text-anchor="end" fill="var(--muted)" font-size="10.5">6 000</text>
+<line x1="538" y1="52.0" x2="930" y2="52.0" stroke="var(--line)" stroke-opacity="0.7"/>
+<text x="530" y="56.0" text-anchor="end" fill="var(--muted)" font-size="10.5">8 000</text>
+<line x1="556.0" y1="52" x2="556.0" y2="282" stroke="var(--line)" stroke-dasharray="2 3" stroke-opacity="0.5"/>
+<text x="556.0" y="300" text-anchor="middle" fill="var(--ink)" font-size="11" font-weight="600">c=1</text>
+<line x1="627.2" y1="52" x2="627.2" y2="282" stroke="var(--line)" stroke-dasharray="2 3" stroke-opacity="0.5"/>
+<text x="627.2" y="300" text-anchor="middle" fill="var(--ink)" font-size="11" font-weight="600">c=2</text>
+<line x1="698.4" y1="52" x2="698.4" y2="282" stroke="var(--line)" stroke-dasharray="2 3" stroke-opacity="0.5"/>
+<text x="698.4" y="300" text-anchor="middle" fill="var(--ink)" font-size="11" font-weight="600">c=4</text>
+<line x1="769.6" y1="52" x2="769.6" y2="282" stroke="var(--line)" stroke-dasharray="2 3" stroke-opacity="0.5"/>
+<text x="769.6" y="300" text-anchor="middle" fill="var(--ink)" font-size="11" font-weight="600">c=8</text>
+<line x1="840.8" y1="52" x2="840.8" y2="282" stroke="var(--line)" stroke-dasharray="2 3" stroke-opacity="0.5"/>
+<text x="840.8" y="300" text-anchor="middle" fill="var(--ink)" font-size="11" font-weight="600">c=16</text>
+<line x1="912.0" y1="52" x2="912.0" y2="282" stroke="var(--line)" stroke-dasharray="2 3" stroke-opacity="0.5"/>
+<text x="912.0" y="300" text-anchor="middle" fill="var(--ink)" font-size="11" font-weight="600">c=32</text>
+<polyline points="556.0,227.5 627.2,248.9 698.4,214.9 769.6,187.0 840.8,186.4 912.0,81.5" fill="none" stroke="var(--bad)" stroke-width="2.2" stroke-dasharray="5 3" stroke-linejoin="round"/>
+<circle cx="556.0" cy="227.5" r="3.6" fill="var(--bad)" stroke="var(--card)" stroke-width="1.3"/>
+<circle cx="627.2" cy="248.9" r="3.6" fill="var(--bad)" stroke="var(--card)" stroke-width="1.3"/>
+<circle cx="698.4" cy="214.9" r="3.6" fill="var(--bad)" stroke="var(--card)" stroke-width="1.3"/>
+<circle cx="769.6" cy="187.0" r="3.6" fill="var(--bad)" stroke="var(--card)" stroke-width="1.3"/>
+<circle cx="840.8" cy="186.4" r="3.6" fill="var(--bad)" stroke="var(--card)" stroke-width="1.3"/>
+<circle cx="912.0" cy="81.5" r="3.6" fill="var(--bad)" stroke="var(--card)" stroke-width="1.3"/>
+<polyline points="556.0,238.9 627.2,254.8 698.4,222.6 769.6,189.9 840.8,193.6 912.0,89.2" fill="none" stroke="var(--gold)" stroke-width="2.3" stroke-linejoin="round"/>
+<circle cx="556.0" cy="238.9" r="3.6" fill="var(--gold)" stroke="var(--card)" stroke-width="1.3"/>
+<circle cx="627.2" cy="254.8" r="3.6" fill="var(--gold)" stroke="var(--card)" stroke-width="1.3"/>
+<circle cx="698.4" cy="222.6" r="3.6" fill="var(--gold)" stroke="var(--card)" stroke-width="1.3"/>
+<circle cx="769.6" cy="189.9" r="3.6" fill="var(--gold)" stroke="var(--card)" stroke-width="1.3"/>
+<circle cx="840.8" cy="193.6" r="3.6" fill="var(--gold)" stroke="var(--card)" stroke-width="1.3"/>
+<circle cx="912.0" cy="89.2" r="3.6" fill="var(--gold)" stroke="var(--card)" stroke-width="1.3"/>
+<polyline points="556.0,262.6 627.2,260.9 698.4,244.9 769.6,211.3 840.8,207.8 912.0,122.7" fill="none" stroke="var(--navy)" stroke-width="2.8" stroke-linejoin="round"/>
+<circle cx="556.0" cy="262.6" r="3.6" fill="var(--navy)" stroke="var(--card)" stroke-width="1.3"/>
+<circle cx="627.2" cy="260.9" r="3.6" fill="var(--navy)" stroke="var(--card)" stroke-width="1.3"/>
+<circle cx="698.4" cy="244.9" r="3.6" fill="var(--navy)" stroke="var(--card)" stroke-width="1.3"/>
+<circle cx="769.6" cy="211.3" r="3.6" fill="var(--navy)" stroke="var(--card)" stroke-width="1.3"/>
+<circle cx="840.8" cy="207.8" r="3.6" fill="var(--navy)" stroke="var(--card)" stroke-width="1.3"/>
+<circle cx="912.0" cy="122.7" r="3.6" fill="var(--navy)" stroke="var(--card)" stroke-width="1.3"/>
+<text x="904.0" y="73.5" text-anchor="end" fill="var(--bad)" font-size="10.5" font-weight="700" paint-order="stroke" stroke="var(--code)" stroke-width="3">p99: 6 975</text>
+<text x="902.0" y="102.2" text-anchor="end" fill="var(--gold)" font-size="10.5" font-weight="700" paint-order="stroke" stroke="var(--code)" stroke-width="3">p95: 6 705</text>
+<text x="904.0" y="137.7" text-anchor="end" fill="var(--navy)" font-size="10.5" font-weight="700" paint-order="stroke" stroke="var(--code)" stroke-width="3">p50: 5 540</text>
+<text x="840.8" y="177.4" text-anchor="middle" fill="var(--bad)" font-size="10" font-weight="600" paint-order="stroke" stroke="var(--code)" stroke-width="3">3 325</text>
+<text x="840.8" y="222.8" text-anchor="middle" fill="var(--navy)" font-size="10" font-weight="600" paint-order="stroke" stroke="var(--code)" stroke-width="3">2 579</text>
+<g transform="translate(54,328)" font-size="11" fill="var(--muted)"><rect x="0" y="-9" width="14" height="10" rx="2" fill="var(--teal)"/><text x="20" y="0">ok RPS</text><rect x="78" y="-9" width="14" height="10" rx="2" fill="var(--ok)"/><text x="98" y="0">Пик RPS (c=16)</text><line x1="205" y1="-4" x2="225" y2="-4" stroke="var(--gold)" stroke-width="2.5"/><text x="231" y="0">PG peak conn</text><line x1="484" y1="-4" x2="504" y2="-4" stroke="var(--navy)" stroke-width="2.8"/><text x="510" y="0">p50 (медиана)</text><line x1="615" y1="-4" x2="635" y2="-4" stroke="var(--gold)" stroke-width="2.3"/><text x="641" y="0">p95</text><line x1="680" y1="-4" x2="700" y2="-4" stroke="var(--bad)" stroke-width="2.2" stroke-dasharray="5 3"/><text x="706" y="0">p99 (мс)</text></g>
+</svg></div>
+    <div class="tbl-wrap">
+      <table>
+        <thead><tr><th>Ступень</th><th>ok RPS</th><th>Acc. trades/s</th><th>p50, мс</th><th>p95, мс</th><th>p99, мс</th><th>PG peak (idle_in_tx)</th><th>CPU CH / PG / MinIO</th><th>Err / Skip</th></tr></thead>
+        <tbody><tr><td><b>c=1</b></td><td class='num'><b>1.23</b></td><td class='num'>220.9</td><td class='num'>674.3</td><td class='num'>1 500.6</td><td class='num'>1 896.1</td><td class='num'><b>2</b> <small class='mut'>(1 idle_tx)</small></td><td class='num'>23.68% / 0.02% / 0.03%</td><td class='num'>0 / 0</td></tr><tr><td><b>c=2</b></td><td class='num'><b>2.60</b></td><td class='num'>467.1</td><td class='num'>734.2</td><td class='num'>947.4</td><td class='num'>1 150.6</td><td class='num'><b>2</b> <small class='mut'>(2 idle_tx)</small></td><td class='num'>5.57% / 0.02% / 0.05%</td><td class='num'>0 / 0</td></tr><tr><td><b>c=4</b></td><td class='num'><b>2.80</b></td><td class='num'>503.6</td><td class='num'>1 291.9</td><td class='num'>2 065.2</td><td class='num'>2 334.7</td><td class='num'><b>5</b> <small class='mut'>(5 idle_tx)</small></td><td class='num'>1.50% / 0.02% / 0.08%</td><td class='num'>0 / 0</td></tr><tr><td><b>c=8</b></td><td class='num'><b>3.51</b></td><td class='num'>632.3</td><td class='num'>2 459.7</td><td class='num'>3 202.9</td><td class='num'>3 304.0</td><td class='num'><b>8</b> <small class='mut'>(8 idle_tx)</small></td><td class='num'>9.41% / 0.01% / 0.02%</td><td class='num'>0 / 0</td></tr><tr><td><b>c=16</b> <span class='pill ok'>пик</span></td><td class='num'><b>6.02</b></td><td class='num'>1 085.0</td><td class='num'>2 579.3</td><td class='num'>3 073.1</td><td class='num'>3 324.6</td><td class='num'><b>16</b> <small class='mut'>(16 idle_tx)</small></td><td class='num'>2.02% / 0.02% / 0.00%</td><td class='num'>0 / 0</td></tr><tr><td><b>c=32</b> <span class='pill bad'>насыщение</span></td><td class='num'><b>5.88</b></td><td class='num'>1 062.9</td><td class='num'>5 539.5</td><td class='num'>6 705.1</td><td class='num'>6 975.2</td><td class='num'><b>32</b> <small class='mut'>(32 idle_tx)</small></td><td class='num'>2.45% / 0.01% / 1.48%</td><td class='num'>0 / 0</td></tr></tbody>
+      </table>
+    </div>
+  </section>
+
+  <!-- 4. График 2: Stage Breakdown -->
+  <section id="chart2" class="card">
+    <h2>4. График 2 · Разбивка времени запроса (Stage Breakdown, batch=500)</h2>
+    <p class="mut">Сравнение <code>dry=1</code> (только валидация + 1× дедупликация: <b>113.98 мс</b> / <b>27.3%</b>) с полным <code>POST /api/ingest</code> (<b>+303.94 мс</b> / <b>72.7%</b>), 25 реджектами (<b>+93.41 мс</b>) и <code>?candles=1</code> (<b>+41.11 мс</b>).</p>
+    <div class="viz-box"><svg class="viz" viewBox="0 0 960 336" role="img" aria-label="Разбивка времени запроса Stage Breakdown и долей ClickHouse">
+<text x="260" y="22" text-anchor="middle" fill="var(--navy)" font-size="13" font-weight="700">2A. Разбивка времени POST /api/ingest (batch=500, avg мс)</text>
+<text x="735" y="22" text-anchor="middle" fill="var(--navy)" font-size="13" font-weight="700">2B. Запросы внутри ClickHouse (ingest_clean_500)</text>
+<line x1="122.0" y1="52" x2="122.0" y2="268" stroke="var(--line)" stroke-opacity="0.65"/>
+<text x="122.0" y="284" text-anchor="middle" fill="var(--muted)" font-size="10.5">0 мс</text>
+<line x1="222.0" y1="52" x2="222.0" y2="268" stroke="var(--line)" stroke-opacity="0.65"/>
+<text x="222.0" y="284" text-anchor="middle" fill="var(--muted)" font-size="10.5">200 мс</text>
+<line x1="322.0" y1="52" x2="322.0" y2="268" stroke="var(--line)" stroke-opacity="0.65"/>
+<text x="322.0" y="284" text-anchor="middle" fill="var(--muted)" font-size="10.5">400 мс</text>
+<line x1="422.0" y1="52" x2="422.0" y2="268" stroke="var(--line)" stroke-opacity="0.65"/>
+<text x="422.0" y="284" text-anchor="middle" fill="var(--muted)" font-size="10.5">600 мс</text>
+<text x="112" y="83.0" text-anchor="end" fill="var(--ink)" font-size="11.5" font-weight="600">dry=1 (500)</text>
+<rect x="122.0" y="65.0" width="57.0" height="28" rx="3" fill="var(--navy)" fill-opacity="0.9"/>
+<text x="150.5" y="83.0" text-anchor="middle" fill="#fff" font-size="10" font-weight="700">114</text>
+<text x="186.0" y="83.0" text-anchor="start" fill="var(--navy)" font-size="11" font-weight="700">114.0 мс</text>
+<text x="112" y="137.0" text-anchor="end" fill="var(--ink)" font-size="11.5" font-weight="600">ingest clean</text>
+<rect x="122.0" y="119.0" width="57.0" height="28" rx="3" fill="var(--navy)" fill-opacity="0.9"/>
+<text x="150.5" y="137.0" text-anchor="middle" fill="#fff" font-size="10" font-weight="700">114</text>
+<rect x="179.0" y="119.0" width="152.0" height="28" rx="3" fill="var(--teal)" fill-opacity="0.9"/>
+<text x="255.0" y="137.0" text-anchor="middle" fill="#fff" font-size="10" font-weight="700">+304</text>
+<text x="338.0" y="137.0" text-anchor="start" fill="var(--navy)" font-size="11" font-weight="700">417.9 мс</text>
+<text x="112" y="191.0" text-anchor="end" fill="var(--ink)" font-size="11.5" font-weight="600">?candles=1</text>
+<rect x="122.0" y="173.0" width="57.0" height="28" rx="3" fill="var(--navy)" fill-opacity="0.9"/>
+<text x="150.5" y="191.0" text-anchor="middle" fill="#fff" font-size="10" font-weight="700">114</text>
+<rect x="179.0" y="173.0" width="152.0" height="28" rx="3" fill="var(--teal)" fill-opacity="0.9"/>
+<text x="255.0" y="191.0" text-anchor="middle" fill="#fff" font-size="10" font-weight="700">+304</text>
+<rect x="331.0" y="173.0" width="20.6" height="28" rx="3" fill="var(--gold)" fill-opacity="0.9"/>
+<text x="358.5" y="191.0" text-anchor="start" fill="var(--navy)" font-size="11" font-weight="700">459.0 мс</text>
+<text x="112" y="245.0" text-anchor="end" fill="var(--ink)" font-size="11.5" font-weight="600">ingest dirty</text>
+<rect x="122.0" y="227.0" width="57.0" height="28" rx="3" fill="var(--navy)" fill-opacity="0.9"/>
+<text x="150.5" y="245.0" text-anchor="middle" fill="#fff" font-size="10" font-weight="700">114</text>
+<rect x="179.0" y="227.0" width="152.0" height="28" rx="3" fill="var(--teal)" fill-opacity="0.9"/>
+<text x="255.0" y="245.0" text-anchor="middle" fill="#fff" font-size="10" font-weight="700">+304</text>
+<rect x="331.0" y="227.0" width="46.7" height="28" rx="3" fill="var(--bad)" fill-opacity="0.9"/>
+<text x="354.3" y="245.0" text-anchor="middle" fill="#fff" font-size="10" font-weight="700">+93</text>
+<text x="384.7" y="245.0" text-anchor="start" fill="var(--navy)" font-size="11" font-weight="700">511.3 мс</text>
+<text x="640" y="40" fill="var(--muted)" font-size="10.5">Всего: 277 CH-запросов / 10 req · 1 199 мс</text>
+<line x1="640.0" y1="52" x2="640.0" y2="268" stroke="var(--line)" stroke-opacity="0.65"/>
+<text x="640.0" y="284" text-anchor="middle" fill="var(--muted)" font-size="10.5">0%</text>
+<line x1="708.3" y1="52" x2="708.3" y2="268" stroke="var(--line)" stroke-opacity="0.65"/>
+<text x="708.3" y="284" text-anchor="middle" fill="var(--muted)" font-size="10.5">20%</text>
+<line x1="776.7" y1="52" x2="776.7" y2="268" stroke="var(--line)" stroke-opacity="0.65"/>
+<text x="776.7" y="284" text-anchor="middle" fill="var(--muted)" font-size="10.5">40%</text>
+<line x1="845.0" y1="52" x2="845.0" y2="268" stroke="var(--line)" stroke-opacity="0.65"/>
+<text x="845.0" y="284" text-anchor="middle" fill="var(--muted)" font-size="10.5">60%</text>
+<text x="630" y="77.6" text-anchor="end" fill="var(--ink)" font-size="11" font-weight="600">counts / seen</text>
+<rect x="640" y="61.6" width="139.6" height="24" rx="3" fill="var(--bad)" fill-opacity="0.88"/>
+<text x="786.6" y="77.6" text-anchor="start" fill="var(--navy)" font-size="10.5" font-weight="700">40.9% (490 мс · 356.1k)</text>
+<text x="630" y="120.8" text-anchor="end" fill="var(--ink)" font-size="11" font-weight="600">ref FINAL lookups</text>
+<rect x="640" y="104.8" width="90.3" height="24" rx="3" fill="var(--gold)" fill-opacity="0.88"/>
+<text x="737.3" y="120.8" text-anchor="start" fill="var(--navy)" font-size="10.5" font-weight="700">26.4% (317 мс · 24.3k)</text>
+<text x="630" y="164.0" text-anchor="end" fill="var(--ink)" font-size="11" font-weight="600">dedup full-scan</text>
+<rect x="640" y="148.0" width="62.1" height="24" rx="3" fill="var(--teal)" fill-opacity="0.88"/>
+<text x="709.1" y="164.0" text-anchor="start" fill="var(--navy)" font-size="10.5" font-weight="700">18.2% (218 мс · 472.9k)</text>
+<text x="630" y="207.2" text-anchor="end" fill="var(--ink)" font-size="11" font-weight="600">INSERT / прочее</text>
+<rect x="640" y="191.2" width="46.4" height="24" rx="3" fill="var(--navy)" fill-opacity="0.88"/>
+<text x="693.4" y="207.2" text-anchor="start" fill="var(--navy)" font-size="10.5" font-weight="700">13.6% (163 мс · 19.0k)</text>
+<text x="630" y="250.4" text-anchor="end" fill="var(--ink)" font-size="11" font-weight="600">read rejects back</text>
+<rect x="640" y="234.4" width="3.1" height="24" rx="3" fill="var(--muted)" fill-opacity="0.88"/>
+<text x="650.1" y="250.4" text-anchor="start" fill="var(--navy)" font-size="10.5" font-weight="700">0.9% (11 мс · 0)</text>
+<g transform="translate(26,314)" font-size="10.8" fill="var(--muted)"><rect x="0" y="-9" width="13" height="10" rx="2" fill="var(--navy)"/><text x="18" y="0">dry (валидация + 1× dedup)</text><rect x="195" y="-9" width="13" height="10" rx="2" fill="var(--teal)"/><text x="213" y="0">запись + 2× counts + S3 + PG</text><rect x="405" y="-9" width="13" height="10" rx="2" fill="var(--gold)"/><text x="423" y="0">пересчёт свечей (?candles=1)</text><rect x="615" y="-9" width="13" height="10" rx="2" fill="var(--bad)"/><text x="633" y="0">штраф N+1 PG quarantine (25 rejects)</text></g>
+</svg></div>
+  </section>
+
+  <!-- 5. График 3: Матрица размеров батча -->
+  <section id="chart3" class="card">
+    <h2>5. График 3 · Сценарий 1: Матрица размеров батча и бракованного потока</h2>
+    <p class="mut">Из-за фиксированных накладных расходов (~370–620 мс на HTTP-запрос) батчирование <code>1 → 2000</code> поднимает пропускную способность по сделкам в <b>1 166×</b> (<code>2.42 → 2 822.5 trades/s</code>).</p>
+    <div class="viz-box"><svg class="viz" viewBox="0 0 960 348" role="img" aria-label="Матрица размеров батча: trades/sec, RPS и p50/p95 latency">
+<text x="259.0" y="22" text-anchor="middle" fill="var(--navy)" font-size="13" font-weight="700">3A. Производительность (accepted trades/sec и RPS)</text>
+<text x="735" y="22" text-anchor="middle" fill="var(--navy)" font-size="13" font-weight="700">3B. Задержка p50 и p95 по размеру батча (мс)</text>
+<line x1="62" y1="276.0" x2="456" y2="276.0" stroke="var(--line)" stroke-opacity="0.7"/>
+<text x="54" y="280.0" text-anchor="end" fill="var(--muted)" font-size="10.5">0</text>
+<line x1="62" y1="221.0" x2="456" y2="221.0" stroke="var(--line)" stroke-opacity="0.7"/>
+<text x="54" y="225.0" text-anchor="end" fill="var(--muted)" font-size="10.5">1 000</text>
+<line x1="62" y1="166.0" x2="456" y2="166.0" stroke="var(--line)" stroke-opacity="0.7"/>
+<text x="54" y="170.0" text-anchor="end" fill="var(--muted)" font-size="10.5">2 000</text>
+<line x1="62" y1="111.0" x2="456" y2="111.0" stroke="var(--line)" stroke-opacity="0.7"/>
+<text x="54" y="115.0" text-anchor="end" fill="var(--muted)" font-size="10.5">3 000</text>
+<line x1="62" y1="56.0" x2="456" y2="56.0" stroke="var(--line)" stroke-opacity="0.7"/>
+<text x="54" y="60.0" text-anchor="end" fill="var(--muted)" font-size="10.5">4 000</text>
+<rect x="82.4" y="275.9" width="38" height="2.0" rx="4" fill="var(--teal)" fill-opacity="0.88"/>
+<text x="101.4" y="258.9" text-anchor="middle" fill="var(--navy)" font-size="10.5" font-weight="700">2.4</text>
+<text x="101.4" y="270.9" text-anchor="middle" fill="var(--muted)" font-size="9.5">2.42 RPS</text>
+<text x="101.4" y="294" text-anchor="middle" fill="var(--ink)" font-size="10.8" font-weight="600">1 clean</text>
+<rect x="161.2" y="269.0" width="38" height="7.0" rx="4" fill="var(--teal)" fill-opacity="0.88"/>
+<text x="180.2" y="252.0" text-anchor="middle" fill="var(--navy)" font-size="10.5" font-weight="700">126.6</text>
+<text x="180.2" y="264.0" text-anchor="middle" fill="var(--muted)" font-size="9.5">2.53 RPS</text>
+<text x="180.2" y="294" text-anchor="middle" fill="var(--ink)" font-size="10.8" font-weight="600">50 clean</text>
+<rect x="240.0" y="234.1" width="38" height="41.9" rx="4" fill="var(--teal)" fill-opacity="0.88"/>
+<text x="259.0" y="217.1" text-anchor="middle" fill="var(--navy)" font-size="10.5" font-weight="700">762.3</text>
+<text x="259.0" y="229.1" text-anchor="middle" fill="var(--muted)" font-size="9.5">1.52 RPS</text>
+<text x="259.0" y="294" text-anchor="middle" fill="var(--ink)" font-size="10.8" font-weight="600">500 clean</text>
+<rect x="318.8" y="215.9" width="38" height="60.1" rx="4" fill="var(--gold)" fill-opacity="0.32" stroke="var(--gold)" stroke-dasharray="3 2"/>
+<rect x="318.8" y="224.9" width="38" height="51.1" rx="4" fill="var(--teal)" fill-opacity="0.88"/>
+<text x="337.8" y="198.9" text-anchor="middle" fill="var(--navy)" font-size="10.5" font-weight="700">929.1</text>
+<text x="337.8" y="210.9" text-anchor="middle" fill="var(--muted)" font-size="9.5">2.19 RPS</text>
+<text x="337.8" y="294" text-anchor="middle" fill="var(--ink)" font-size="10.8" font-weight="600">500 dirty</text>
+<rect x="397.6" y="120.8" width="38" height="155.2" rx="4" fill="var(--teal)" fill-opacity="0.88"/>
+<text x="416.6" y="103.8" text-anchor="middle" fill="var(--navy)" font-size="10.5" font-weight="700">2822.5</text>
+<text x="416.6" y="115.8" text-anchor="middle" fill="var(--muted)" font-size="9.5">1.41 RPS</text>
+<text x="416.6" y="294" text-anchor="middle" fill="var(--ink)" font-size="10.8" font-weight="600">2000 clean</text>
+<line x1="536" y1="276.0" x2="936" y2="276.0" stroke="var(--line)" stroke-opacity="0.7"/>
+<text x="528" y="280.0" text-anchor="end" fill="var(--muted)" font-size="10.5">0</text>
+<line x1="536" y1="202.7" x2="936" y2="202.7" stroke="var(--line)" stroke-opacity="0.7"/>
+<text x="528" y="206.7" text-anchor="end" fill="var(--muted)" font-size="10.5">500</text>
+<line x1="536" y1="129.3" x2="936" y2="129.3" stroke="var(--line)" stroke-opacity="0.7"/>
+<text x="528" y="133.3" text-anchor="end" fill="var(--muted)" font-size="10.5">1 000</text>
+<line x1="536" y1="56.0" x2="936" y2="56.0" stroke="var(--line)" stroke-opacity="0.7"/>
+<text x="528" y="60.0" text-anchor="end" fill="var(--muted)" font-size="10.5">1 500</text>
+<rect x="552.0" y="217.5" width="22" height="58.5" rx="3" fill="var(--navy)" fill-opacity="0.88"/>
+<rect x="578.0" y="197.0" width="22" height="79.0" rx="3" fill="var(--gold)" fill-opacity="0.88"/>
+<text x="563.0" y="212.5" text-anchor="middle" fill="var(--navy)" font-size="9.5" font-weight="700">399</text>
+<text x="589.0" y="192.0" text-anchor="middle" fill="var(--gold)" font-size="9.5" font-weight="700">539</text>
+<text x="576.0" y="294" text-anchor="middle" fill="var(--ink)" font-size="10.8" font-weight="600">1 clean</text>
+<rect x="632.0" y="221.6" width="22" height="54.4" rx="3" fill="var(--navy)" fill-opacity="0.88"/>
+<rect x="658.0" y="199.2" width="22" height="76.8" rx="3" fill="var(--gold)" fill-opacity="0.88"/>
+<text x="643.0" y="216.6" text-anchor="middle" fill="var(--navy)" font-size="9.5" font-weight="700">371</text>
+<text x="669.0" y="194.2" text-anchor="middle" fill="var(--gold)" font-size="9.5" font-weight="700">524</text>
+<text x="656.0" y="294" text-anchor="middle" fill="var(--ink)" font-size="10.8" font-weight="600">50 clean</text>
+<rect x="712.0" y="194.3" width="22" height="81.7" rx="3" fill="var(--navy)" fill-opacity="0.88"/>
+<rect x="738.0" y="133.3" width="22" height="142.7" rx="3" fill="var(--gold)" fill-opacity="0.88"/>
+<text x="723.0" y="189.3" text-anchor="middle" fill="var(--navy)" font-size="9.5" font-weight="700">557</text>
+<text x="749.0" y="128.3" text-anchor="middle" fill="var(--gold)" font-size="9.5" font-weight="700">973</text>
+<text x="736.0" y="294" text-anchor="middle" fill="var(--ink)" font-size="10.8" font-weight="600">500 clean</text>
+<rect x="792.0" y="212.5" width="22" height="63.5" rx="3" fill="var(--navy)" fill-opacity="0.88"/>
+<rect x="818.0" y="202.8" width="22" height="73.2" rx="3" fill="var(--gold)" fill-opacity="0.88"/>
+<text x="803.0" y="207.5" text-anchor="middle" fill="var(--navy)" font-size="9.5" font-weight="700">433</text>
+<text x="829.0" y="197.8" text-anchor="middle" fill="var(--gold)" font-size="9.5" font-weight="700">499</text>
+<text x="816.0" y="294" text-anchor="middle" fill="var(--ink)" font-size="10.8" font-weight="600">500 dirty</text>
+<rect x="872.0" y="185.2" width="22" height="90.8" rx="3" fill="var(--navy)" fill-opacity="0.88"/>
+<rect x="898.0" y="165.5" width="22" height="110.5" rx="3" fill="var(--gold)" fill-opacity="0.88"/>
+<text x="883.0" y="180.2" text-anchor="middle" fill="var(--navy)" font-size="9.5" font-weight="700">619</text>
+<text x="909.0" y="160.5" text-anchor="middle" fill="var(--gold)" font-size="9.5" font-weight="700">753</text>
+<text x="896.0" y="294" text-anchor="middle" fill="var(--ink)" font-size="10.8" font-weight="600">2000 clean</text>
+<g transform="translate(62,324)" font-size="10.8" fill="var(--muted)"><rect x="0" y="-9" width="13" height="10" rx="2" fill="var(--teal)"/><text x="18" y="0">Accepted trades/sec</text><rect x="160" y="-9" width="13" height="10" rx="2" fill="var(--gold)" fill-opacity="0.35" stroke="var(--gold)" stroke-dasharray="3 2"/><text x="178" y="0">Submitted (для dirty, 15% dup+rej)</text><rect x="474" y="-9" width="13" height="10" rx="2" fill="var(--navy)"/><text x="492" y="0">p50 latency (мс)</text><rect x="615" y="-9" width="13" height="10" rx="2" fill="var(--gold)"/><text x="633" y="0">p95 latency (мс)</text></g>
+</svg></div>
+    <div class="tbl-wrap">
+      <table>
+        <thead><tr><th>Кейс</th><th>ok RPS</th><th>Submitted tr/s</th><th>Accepted tr/s</th><th>p50, мс</th><th>p95, мс</th><th>p99, мс</th><th>CH parts</th><th>Errors</th></tr></thead>
+        <tbody><tr><td><b>batch=1 clean (n=40)</b></td><td class='num'>2.42</td><td class='num'>2.4</td><td class='num'><b>2.4</b></td><td class='num'>399.0</td><td class='num'>538.5</td><td class='num'>661.8</td><td class='num'>5</td><td class='num'>0</td></tr><tr><td><b>batch=50 clean (n=30)</b></td><td class='num'>2.53</td><td class='num'>126.6</td><td class='num'><b>126.6</b></td><td class='num'>371.0</td><td class='num'>523.5</td><td class='num'>555.1</td><td class='num'>5</td><td class='num'>0</td></tr><tr><td><b>batch=500 clean (n=20)</b></td><td class='num'>1.52</td><td class='num'>762.3</td><td class='num'><b>762.3</b></td><td class='num'>556.8</td><td class='num'>973.1</td><td class='num'>1 111.7</td><td class='num'>1</td><td class='num'>0</td></tr><tr><td><b>batch=2000 clean (n=10)</b></td><td class='num'>1.41</td><td class='num'>2 822.5</td><td class='num'><b>2 822.5</b></td><td class='num'>618.9</td><td class='num'>753.4</td><td class='num'>790.7</td><td class='num'>1</td><td class='num'>0</td></tr><tr><td><b>batch=500 dirty 85/10/5% (n=20)</b></td><td class='num'>2.19</td><td class='num'>1 093.1</td><td class='num'><b>929.1</b></td><td class='num'>433.1</td><td class='num'>498.9</td><td class='num'>508.6</td><td class='num'>1</td><td class='num'>0</td></tr></tbody>
+      </table>
+    </div>
+  </section>
+
+  <!-- 6. График 4: Сценарий 2 -->
+  <section id="chart4" class="card">
+    <h2>6. График 4 · Сценарий 2: Онлайн-пересчёт свечей (<code>?candles=1</code>, 30 × 500 = 15 000 сделок)</h2>
+    <p class="mut">Каждый батч заново агрегирует все сделки сессии в <code>agg_ohlcv_1m</code> (<code>ReplacingMergeTree</code>). За 30 батчей <code>build_ohlcv</code> перечитал <b>385 640</b> строк, а <code>counts_sandbox_and_seen</code> — <b>3 525 088</b> строк (60.3% времени CH). Каждые 4–5 батчей число физических строк достигает <b>2 650</b> (<b>5.0×</b> к 530 FINAL) до фонового слияния ClickHouse.</p>
+    <div class="viz-box"><svg class="viz" viewBox="0 0 960 355" role="img" aria-label="Сценарий 2: рост latency и пилообразное раздувание agg_ohlcv_1m">
+<text x="254.0" y="22" text-anchor="middle" fill="var(--navy)" font-size="13" font-weight="700">4A. Задержка POST /api/ingest?candles=1 по батчам 1..30</text>
+<text x="735" y="22" text-anchor="middle" fill="var(--navy)" font-size="13" font-weight="700">4B. Пила ReplacingMergeTree: физические vs FINAL строки</text>
+<text x="452" y="40" text-anchor="end" fill="var(--bad)" font-size="10.5" font-weight="700">Рост (последние 5 vs первые 5): +12.3%</text>
+<line x1="56" y1="282.0" x2="452" y2="282.0" stroke="var(--line)" stroke-opacity="0.7"/>
+<text x="49" y="286.0" text-anchor="end" fill="var(--muted)" font-size="10.5">300</text>
+<line x1="56" y1="236.0" x2="452" y2="236.0" stroke="var(--line)" stroke-opacity="0.7"/>
+<text x="49" y="240.0" text-anchor="end" fill="var(--muted)" font-size="10.5">400</text>
+<line x1="56" y1="190.0" x2="452" y2="190.0" stroke="var(--line)" stroke-opacity="0.7"/>
+<text x="49" y="194.0" text-anchor="end" fill="var(--muted)" font-size="10.5">500</text>
+<line x1="56" y1="144.0" x2="452" y2="144.0" stroke="var(--line)" stroke-opacity="0.7"/>
+<text x="49" y="148.0" text-anchor="end" fill="var(--muted)" font-size="10.5">600</text>
+<line x1="56" y1="98.0" x2="452" y2="98.0" stroke="var(--line)" stroke-opacity="0.7"/>
+<text x="49" y="102.0" text-anchor="end" fill="var(--muted)" font-size="10.5">700</text>
+<line x1="56" y1="52.0" x2="452" y2="52.0" stroke="var(--line)" stroke-opacity="0.7"/>
+<text x="49" y="56.0" text-anchor="end" fill="var(--muted)" font-size="10.5">800</text>
+<line x1="56.0" y1="282" x2="56.0" y2="287" stroke="var(--muted)"/>
+<text x="56.0" y="300" text-anchor="middle" fill="var(--muted)" font-size="10.5">#1</text>
+<line x1="110.6" y1="282" x2="110.6" y2="287" stroke="var(--muted)"/>
+<text x="110.6" y="300" text-anchor="middle" fill="var(--muted)" font-size="10.5">#5</text>
+<line x1="178.9" y1="282" x2="178.9" y2="287" stroke="var(--muted)"/>
+<text x="178.9" y="300" text-anchor="middle" fill="var(--muted)" font-size="10.5">#10</text>
+<line x1="247.2" y1="282" x2="247.2" y2="287" stroke="var(--muted)"/>
+<text x="247.2" y="300" text-anchor="middle" fill="var(--muted)" font-size="10.5">#15</text>
+<line x1="315.4" y1="282" x2="315.4" y2="287" stroke="var(--muted)"/>
+<text x="315.4" y="300" text-anchor="middle" fill="var(--muted)" font-size="10.5">#20</text>
+<line x1="383.7" y1="282" x2="383.7" y2="287" stroke="var(--muted)"/>
+<text x="383.7" y="300" text-anchor="middle" fill="var(--muted)" font-size="10.5">#25</text>
+<line x1="452.0" y1="282" x2="452.0" y2="287" stroke="var(--muted)"/>
+<text x="452.0" y="300" text-anchor="middle" fill="var(--muted)" font-size="10.5">#30</text>
+<line x1="56" y1="201.8" x2="110.6" y2="201.8" stroke="var(--teal)" stroke-width="2.4" stroke-dasharray="5 3"/>
+<line x1="397.4" y1="174.9" x2="452" y2="174.9" stroke="var(--bad)" stroke-width="2.4" stroke-dasharray="5 3"/>
+<polyline points="56.0,205.3 69.7,167.7 83.3,235.5 97.0,172.0 110.6,228.5 124.3,214.4 137.9,234.0 151.6,220.7 165.2,239.2 178.9,228.0 192.6,252.8 206.2,217.3 219.9,215.5 233.5,194.1 247.2,222.5 260.8,227.1 274.5,230.9 288.1,224.5 301.8,228.5 315.4,198.3 329.1,234.9 342.8,220.0 356.4,227.7 370.1,197.3 383.7,216.1 397.4,145.6 411.0,204.1 424.7,182.0 438.3,164.9 452.0,178.0" fill="none" stroke="var(--navy)" stroke-width="2.2" stroke-linejoin="round"/>
+<circle cx="56.0" cy="205.3" r="2.6" fill="var(--navy)"/>
+<circle cx="69.7" cy="167.7" r="2.6" fill="var(--navy)"/>
+<circle cx="83.3" cy="235.5" r="2.6" fill="var(--navy)"/>
+<circle cx="97.0" cy="172.0" r="2.6" fill="var(--navy)"/>
+<circle cx="110.6" cy="228.5" r="2.6" fill="var(--navy)"/>
+<circle cx="124.3" cy="214.4" r="2.6" fill="var(--navy)"/>
+<circle cx="137.9" cy="234.0" r="2.6" fill="var(--navy)"/>
+<circle cx="151.6" cy="220.7" r="2.6" fill="var(--navy)"/>
+<circle cx="165.2" cy="239.2" r="2.6" fill="var(--navy)"/>
+<circle cx="178.9" cy="228.0" r="2.6" fill="var(--navy)"/>
+<circle cx="192.6" cy="252.8" r="2.6" fill="var(--navy)"/>
+<circle cx="206.2" cy="217.3" r="2.6" fill="var(--navy)"/>
+<circle cx="219.9" cy="215.5" r="2.6" fill="var(--navy)"/>
+<circle cx="233.5" cy="194.1" r="2.6" fill="var(--navy)"/>
+<circle cx="247.2" cy="222.5" r="2.6" fill="var(--navy)"/>
+<circle cx="260.8" cy="227.1" r="2.6" fill="var(--navy)"/>
+<circle cx="274.5" cy="230.9" r="2.6" fill="var(--navy)"/>
+<circle cx="288.1" cy="224.5" r="2.6" fill="var(--navy)"/>
+<circle cx="301.8" cy="228.5" r="2.6" fill="var(--navy)"/>
+<circle cx="315.4" cy="198.3" r="2.6" fill="var(--navy)"/>
+<circle cx="329.1" cy="234.9" r="2.6" fill="var(--navy)"/>
+<circle cx="342.8" cy="220.0" r="2.6" fill="var(--navy)"/>
+<circle cx="356.4" cy="227.7" r="2.6" fill="var(--navy)"/>
+<circle cx="370.1" cy="197.3" r="2.6" fill="var(--navy)"/>
+<circle cx="383.7" cy="216.1" r="2.6" fill="var(--navy)"/>
+<circle cx="397.4" cy="145.6" r="2.6" fill="var(--navy)"/>
+<circle cx="411.0" cy="204.1" r="2.6" fill="var(--navy)"/>
+<circle cx="424.7" cy="182.0" r="2.6" fill="var(--navy)"/>
+<circle cx="438.3" cy="164.9" r="2.6" fill="var(--navy)"/>
+<circle cx="452.0" cy="178.0" r="2.6" fill="var(--navy)"/>
+<rect x="64" y="60" width="114" height="20" rx="5" fill="var(--card)" fill-opacity="0.94" stroke="var(--teal)" stroke-width="1.2"/>
+<text x="121" y="73.5" text-anchor="middle" fill="var(--teal)" font-size="10.2" font-weight="700">1–5 ср: 474 мс</text>
+<rect x="318" y="60" width="126" height="20" rx="5" fill="var(--card)" fill-opacity="0.94" stroke="var(--bad)" stroke-width="1.2"/>
+<text x="381" y="73.5" text-anchor="middle" fill="var(--bad)" font-size="10.2" font-weight="700">26–30 ср: 533 мс</text>
+<text x="938" y="40" text-anchor="end" fill="var(--gold)" font-size="10.5" font-weight="700">Пик раздувания: 5.0× (2 650 vs 530)</text>
+<line x1="532" y1="282.0" x2="938" y2="282.0" stroke="var(--line)" stroke-opacity="0.7"/>
+<text x="525" y="286.0" text-anchor="end" fill="var(--muted)" font-size="10.5">0</text>
+<line x1="532" y1="224.5" x2="938" y2="224.5" stroke="var(--line)" stroke-opacity="0.7"/>
+<text x="525" y="228.5" text-anchor="end" fill="var(--muted)" font-size="10.5">1 000</text>
+<line x1="532" y1="167.0" x2="938" y2="167.0" stroke="var(--line)" stroke-opacity="0.7"/>
+<text x="525" y="171.0" text-anchor="end" fill="var(--muted)" font-size="10.5">2 000</text>
+<line x1="532" y1="109.5" x2="938" y2="109.5" stroke="var(--line)" stroke-opacity="0.7"/>
+<text x="525" y="113.5" text-anchor="end" fill="var(--muted)" font-size="10.5">3 000</text>
+<line x1="532" y1="52.0" x2="938" y2="52.0" stroke="var(--line)" stroke-opacity="0.7"/>
+<text x="525" y="56.0" text-anchor="end" fill="var(--muted)" font-size="10.5">4 000</text>
+<line x1="532.0" y1="282" x2="532.0" y2="287" stroke="var(--muted)"/>
+<text x="532.0" y="300" text-anchor="middle" fill="var(--muted)" font-size="10.5">#1</text>
+<line x1="588.0" y1="282" x2="588.0" y2="287" stroke="var(--muted)"/>
+<text x="588.0" y="300" text-anchor="middle" fill="var(--muted)" font-size="10.5">#5</text>
+<line x1="658.0" y1="282" x2="658.0" y2="287" stroke="var(--muted)"/>
+<text x="658.0" y="300" text-anchor="middle" fill="var(--muted)" font-size="10.5">#10</text>
+<line x1="728.0" y1="282" x2="728.0" y2="287" stroke="var(--muted)"/>
+<text x="728.0" y="300" text-anchor="middle" fill="var(--muted)" font-size="10.5">#15</text>
+<line x1="798.0" y1="282" x2="798.0" y2="287" stroke="var(--muted)"/>
+<text x="798.0" y="300" text-anchor="middle" fill="var(--muted)" font-size="10.5">#20</text>
+<line x1="868.0" y1="282" x2="868.0" y2="287" stroke="var(--muted)"/>
+<text x="868.0" y="300" text-anchor="middle" fill="var(--muted)" font-size="10.5">#25</text>
+<line x1="938.0" y1="282" x2="938.0" y2="287" stroke="var(--muted)"/>
+<text x="938.0" y="300" text-anchor="middle" fill="var(--muted)" font-size="10.5">#30</text>
+<polygon points="532.0,282.0 532.0,253.2 546.0,222.8 560.0,192.3 574.0,161.8 588.0,251.5 602.0,221.1 616.0,190.6 630.0,160.1 644.0,129.6 658.0,251.5 672.0,221.1 686.0,190.6 700.0,160.1 714.0,129.6 728.0,251.5 742.0,221.1 756.0,190.6 770.0,160.1 784.0,129.6 798.0,251.5 812.0,221.1 826.0,190.6 840.0,160.1 854.0,129.6 868.0,251.5 882.0,221.1 896.0,190.6 910.0,160.1 924.0,129.6 938.0,251.5 938.0,282.0" fill="var(--gold)" fill-opacity="0.18"/>
+<polyline points="532.0,253.2 546.0,222.8 560.0,192.3 574.0,161.8 588.0,251.5 602.0,221.1 616.0,190.6 630.0,160.1 644.0,129.6 658.0,251.5 672.0,221.1 686.0,190.6 700.0,160.1 714.0,129.6 728.0,251.5 742.0,221.1 756.0,190.6 770.0,160.1 784.0,129.6 798.0,251.5 812.0,221.1 826.0,190.6 840.0,160.1 854.0,129.6 868.0,251.5 882.0,221.1 896.0,190.6 910.0,160.1 924.0,129.6 938.0,251.5" fill="none" stroke="var(--gold)" stroke-width="2.4" stroke-linejoin="round"/>
+<polyline points="532.0,253.2 546.0,251.5 560.0,251.5 574.0,251.5 588.0,251.5 602.0,251.5 616.0,251.5 630.0,251.5 644.0,251.5 658.0,251.5 672.0,251.5 686.0,251.5 700.0,251.5 714.0,251.5 728.0,251.5 742.0,251.5 756.0,251.5 770.0,251.5 784.0,251.5 798.0,251.5 812.0,251.5 826.0,251.5 840.0,251.5 854.0,251.5 868.0,251.5 882.0,251.5 896.0,251.5 910.0,251.5 924.0,251.5 938.0,251.5" fill="none" stroke="var(--teal)" stroke-width="2.4" stroke-dasharray="6 3"/>
+<circle cx="644.0" cy="129.6" r="3.8" fill="var(--bad)" stroke="var(--card)" stroke-width="1.4"/>
+<text x="648.0" y="121.6" text-anchor="middle" fill="var(--bad)" font-size="10" font-weight="700" paint-order="stroke" stroke="var(--code)" stroke-width="3">2 650 (5.0×)</text>
+<circle cx="714.0" cy="129.6" r="3.8" fill="var(--bad)" stroke="var(--card)" stroke-width="1.4"/>
+<circle cx="784.0" cy="129.6" r="3.8" fill="var(--bad)" stroke="var(--card)" stroke-width="1.4"/>
+<circle cx="854.0" cy="129.6" r="3.8" fill="var(--bad)" stroke="var(--card)" stroke-width="1.4"/>
+<circle cx="924.0" cy="129.6" r="3.8" fill="var(--bad)" stroke="var(--card)" stroke-width="1.4"/>
+<g transform="translate(56,330)" font-size="10.8" fill="var(--muted)"><line x1="0" y1="-4" x2="20" y2="-4" stroke="var(--navy)" stroke-width="2.4"/><text x="26" y="0">Latency батча (мс)</text><line x1="168" y1="-4" x2="188" y2="-4" stroke="var(--teal)" stroke-width="2.2" stroke-dasharray="5 3"/><text x="194" y="0">Среднее 1–5</text><line x1="292" y1="-4" x2="312" y2="-4" stroke="var(--bad)" stroke-width="2.2" stroke-dasharray="5 3"/><text x="318" y="0">Среднее 26–30</text><line x1="476" y1="-4" x2="496" y2="-4" stroke="var(--gold)" stroke-width="2.4"/><text x="502" y="0">Физические строки agg_ohlcv_1m</text><line x1="726" y1="-4" x2="746" y2="-4" stroke="var(--teal)" stroke-width="2.4" stroke-dasharray="6 3"/><text x="752" y="0">FINAL строки (530)</text></g>
+</svg></div>
+  </section>
+
+  <!-- 7. График 5: Сценарий 3 -->
+  <section id="chart5" class="card">
+    <h2>7. График 5 · Сценарий 3: Деградация от объёма (10k → 100k) и Mixed OLTP/OLAP</h2>
+    <p class="mut">По мере накопления <code>market_trades</code> до 100k сделок линейно растут скан дедупликации (<b>577.6k → 2.45M</b> строк на 10 батчей) и число объектов MinIO (<b>15 → 84</b>). При одновременных 4 писателях и 2 читателях на 100k p50 writers растёт в <b>5.43×</b>, а OLAP-читателей — в <b>1.95–3.08×</b>.</p>
+    <div class="viz-box"><svg class="viz" viewBox="0 0 960 565" role="img" aria-label="Сценарий 3: деградация от объёма 10k-100k и сравнение Покой vs Mixed на 100k">
+<text x="242" y="20" text-anchor="middle" fill="var(--navy)" font-size="12.8" font-weight="700">5A. Скан dedup_existing_ids (млн строк) и MinIO (объекты)</text>
+<text x="735" y="20" text-anchor="middle" fill="var(--navy)" font-size="12.8" font-weight="700">5B. OLAP и Ingest p50 в покое (10k → 100k, мс)</text>
+<text x="54" y="36" fill="var(--teal)" font-size="10" font-weight="600">dedup read_rows (M)</text>
+<text x="424" y="36" text-anchor="end" fill="var(--gold)" font-size="10" font-weight="600">MinIO sandbox-* (шт)</text>
+<line x1="54" y1="226.0" x2="424" y2="226.0" stroke="var(--line)" stroke-opacity="0.7"/>
+<text x="48" y="230.0" text-anchor="end" fill="var(--muted)" font-size="10">0M</text>
+<line x1="54" y1="166.0" x2="424" y2="166.0" stroke="var(--line)" stroke-opacity="0.7"/>
+<text x="48" y="170.0" text-anchor="end" fill="var(--muted)" font-size="10">1M</text>
+<line x1="54" y1="106.0" x2="424" y2="106.0" stroke="var(--line)" stroke-opacity="0.7"/>
+<text x="48" y="110.0" text-anchor="end" fill="var(--muted)" font-size="10">2M</text>
+<line x1="54" y1="46.0" x2="424" y2="46.0" stroke="var(--line)" stroke-opacity="0.7"/>
+<text x="48" y="50.0" text-anchor="end" fill="var(--muted)" font-size="10">3M</text>
+<text x="430" y="230.0" text-anchor="start" fill="var(--gold)" font-size="10">0</text>
+<text x="430" y="185.0" text-anchor="start" fill="var(--gold)" font-size="10">25</text>
+<text x="430" y="140.0" text-anchor="start" fill="var(--gold)" font-size="10">50</text>
+<text x="430" y="95.0" text-anchor="start" fill="var(--gold)" font-size="10">75</text>
+<text x="430" y="50.0" text-anchor="start" fill="var(--gold)" font-size="10">100</text>
+<rect x="81.2" y="191.3" width="38" height="34.7" rx="4" fill="var(--teal)" fill-opacity="0.82"/>
+<text x="100.2" y="219.0" text-anchor="middle" fill="#fff" font-size="9.8" font-weight="700">0.58M</text>
+<text x="100.2" y="243" text-anchor="middle" fill="var(--ink)" font-size="11" font-weight="600">10k</text>
+<rect x="173.8" y="162.4" width="38" height="63.6" rx="4" fill="var(--teal)" fill-opacity="0.82"/>
+<text x="192.8" y="219.0" text-anchor="middle" fill="#fff" font-size="9.8" font-weight="700">1.06M</text>
+<text x="192.8" y="243" text-anchor="middle" fill="var(--ink)" font-size="11" font-weight="600">30k</text>
+<rect x="266.2" y="125.3" width="38" height="100.7" rx="4" fill="var(--teal)" fill-opacity="0.82"/>
+<text x="285.2" y="219.0" text-anchor="middle" fill="#fff" font-size="9.8" font-weight="700">1.68M</text>
+<text x="285.2" y="243" text-anchor="middle" fill="var(--ink)" font-size="11" font-weight="600">60k</text>
+<rect x="358.8" y="79.3" width="38" height="146.7" rx="4" fill="var(--teal)" fill-opacity="0.82"/>
+<text x="377.8" y="219.0" text-anchor="middle" fill="#fff" font-size="9.8" font-weight="700">2.45M</text>
+<text x="377.8" y="243" text-anchor="middle" fill="var(--ink)" font-size="11" font-weight="600">100k</text>
+<polyline points="100.2,199.0 192.8,166.6 285.2,125.2 377.8,74.8" fill="none" stroke="var(--gold)" stroke-width="2.5"/>
+<circle cx="100.2" cy="199.0" r="4" fill="var(--gold)" stroke="var(--card)" stroke-width="1.5"/>
+<text x="100.2" y="185.3" text-anchor="middle" fill="var(--gold)" font-size="10.5" font-weight="700" paint-order="stroke" stroke="var(--code)" stroke-width="3.5">15</text>
+<circle cx="192.8" cy="166.6" r="4" fill="var(--gold)" stroke="var(--card)" stroke-width="1.5"/>
+<text x="192.8" y="156.4" text-anchor="middle" fill="var(--gold)" font-size="10.5" font-weight="700" paint-order="stroke" stroke="var(--code)" stroke-width="3.5">33</text>
+<circle cx="285.2" cy="125.2" r="4" fill="var(--gold)" stroke="var(--card)" stroke-width="1.5"/>
+<text x="285.2" y="116.2" text-anchor="middle" fill="var(--gold)" font-size="10.5" font-weight="700" paint-order="stroke" stroke="var(--code)" stroke-width="3.5">56</text>
+<circle cx="377.8" cy="74.8" r="4" fill="var(--gold)" stroke="var(--card)" stroke-width="1.5"/>
+<text x="377.8" y="65.8" text-anchor="middle" fill="var(--gold)" font-size="10.5" font-weight="700" paint-order="stroke" stroke="var(--code)" stroke-width="3.5">84</text>
+<line x1="532" y1="226.0" x2="798" y2="226.0" stroke="var(--line)" stroke-opacity="0.7"/>
+<text x="525" y="230.0" text-anchor="end" fill="var(--muted)" font-size="10">0</text>
+<line x1="532" y1="166.0" x2="798" y2="166.0" stroke="var(--line)" stroke-opacity="0.7"/>
+<text x="525" y="170.0" text-anchor="end" fill="var(--muted)" font-size="10">500</text>
+<line x1="532" y1="106.0" x2="798" y2="106.0" stroke="var(--line)" stroke-opacity="0.7"/>
+<text x="525" y="110.0" text-anchor="end" fill="var(--muted)" font-size="10">1 000</text>
+<line x1="532" y1="46.0" x2="798" y2="46.0" stroke="var(--line)" stroke-opacity="0.7"/>
+<text x="525" y="50.0" text-anchor="end" fill="var(--muted)" font-size="10">1 500</text>
+<line x1="550.0" y1="46" x2="550.0" y2="226" stroke="var(--line)" stroke-dasharray="2 3" stroke-opacity="0.5"/>
+<text x="550.0" y="243" text-anchor="middle" fill="var(--ink)" font-size="11" font-weight="600">10k</text>
+<line x1="628.7" y1="46" x2="628.7" y2="226" stroke="var(--line)" stroke-dasharray="2 3" stroke-opacity="0.5"/>
+<text x="628.7" y="243" text-anchor="middle" fill="var(--ink)" font-size="11" font-weight="600">30k</text>
+<line x1="707.3" y1="46" x2="707.3" y2="226" stroke="var(--line)" stroke-dasharray="2 3" stroke-opacity="0.5"/>
+<text x="707.3" y="243" text-anchor="middle" fill="var(--ink)" font-size="11" font-weight="600">60k</text>
+<line x1="786.0" y1="46" x2="786.0" y2="226" stroke="var(--line)" stroke-dasharray="2 3" stroke-opacity="0.5"/>
+<text x="786.0" y="243" text-anchor="middle" fill="var(--ink)" font-size="11" font-weight="600">100k</text>
+<polyline points="550.0,178.2 628.7,169.0 707.3,112.2 786.0,105.0" fill="none" stroke="var(--bad)" stroke-width="2.8" stroke-linejoin="round"/>
+<circle cx="550.0" cy="178.2" r="3.5" fill="var(--bad)" stroke="var(--card)" stroke-width="1.3"/>
+<circle cx="628.7" cy="169.0" r="3.5" fill="var(--bad)" stroke="var(--card)" stroke-width="1.3"/>
+<circle cx="707.3" cy="112.2" r="3.5" fill="var(--bad)" stroke="var(--card)" stroke-width="1.3"/>
+<circle cx="786.0" cy="105.0" r="3.5" fill="var(--bad)" stroke="var(--card)" stroke-width="1.3"/>
+<polyline points="550.0,102.4 628.7,70.5 707.3,90.4 786.0,143.4" fill="none" stroke="var(--navy)" stroke-width="2.2" stroke-linejoin="round"/>
+<circle cx="550.0" cy="102.4" r="3.5" fill="var(--navy)" stroke="var(--card)" stroke-width="1.3"/>
+<circle cx="628.7" cy="70.5" r="3.5" fill="var(--navy)" stroke="var(--card)" stroke-width="1.3"/>
+<circle cx="707.3" cy="90.4" r="3.5" fill="var(--navy)" stroke="var(--card)" stroke-width="1.3"/>
+<circle cx="786.0" cy="143.4" r="3.5" fill="var(--navy)" stroke="var(--card)" stroke-width="1.3"/>
+<polyline points="550.0,175.2 628.7,177.0 707.3,167.1 786.0,169.7" fill="none" stroke="var(--teal)" stroke-width="2.2" stroke-linejoin="round"/>
+<circle cx="550.0" cy="175.2" r="3.5" fill="var(--teal)" stroke="var(--card)" stroke-width="1.3"/>
+<circle cx="628.7" cy="177.0" r="3.5" fill="var(--teal)" stroke="var(--card)" stroke-width="1.3"/>
+<circle cx="707.3" cy="167.1" r="3.5" fill="var(--teal)" stroke="var(--card)" stroke-width="1.3"/>
+<circle cx="786.0" cy="169.7" r="3.5" fill="var(--teal)" stroke="var(--card)" stroke-width="1.3"/>
+<polyline points="550.0,190.7 628.7,216.7 707.3,188.7 786.0,215.5" fill="none" stroke="var(--gold)" stroke-width="2.0" stroke-linejoin="round"/>
+<circle cx="550.0" cy="190.7" r="3.5" fill="var(--gold)" stroke="var(--card)" stroke-width="1.3"/>
+<circle cx="628.7" cy="216.7" r="3.5" fill="var(--gold)" stroke="var(--card)" stroke-width="1.3"/>
+<circle cx="707.3" cy="188.7" r="3.5" fill="var(--gold)" stroke="var(--card)" stroke-width="1.3"/>
+<circle cx="786.0" cy="215.5" r="3.5" fill="var(--gold)" stroke="var(--card)" stroke-width="1.3"/>
+<line x1="790.0" y1="105.0" x2="795.0" y2="105.0" stroke="var(--bad)" stroke-opacity="0.55" stroke-width="1.1"/>
+<text x="798.0" y="108.5" text-anchor="start" fill="var(--bad)" font-size="10.2" font-weight="700">butterfly 1009 (2.53×)</text>
+<line x1="790.0" y1="143.4" x2="795.0" y2="143.4" stroke="var(--navy)" stroke-opacity="0.55" stroke-width="1.1"/>
+<text x="798.0" y="146.9" text-anchor="start" fill="var(--navy)" font-size="10.2" font-weight="600">twins 688 мс</text>
+<line x1="790.0" y1="169.7" x2="795.0" y2="169.7" stroke="var(--teal)" stroke-opacity="0.55" stroke-width="1.1"/>
+<text x="798.0" y="173.2" text-anchor="start" fill="var(--teal)" font-size="10.2" font-weight="600">ingest 470 мс</text>
+<line x1="790.0" y1="215.5" x2="795.0" y2="215.5" stroke="var(--gold)" stroke-opacity="0.55" stroke-width="1.1"/>
+<text x="798.0" y="219.0" text-anchor="start" fill="var(--gold)" font-size="10.2" font-weight="600">sessions 87 мс</text>
+<line x1="20" y1="264" x2="940" y2="264" stroke="var(--line)" stroke-dasharray="4 4"/>
+<text x="480" y="288" text-anchor="middle" fill="var(--navy)" font-size="13" font-weight="700">5C. Покой vs Mixed OLTP/OLAP на 100k сделок (4 writers × 200 + 2 readers, p50 мс)</text>
+<line x1="175.0" y1="304" x2="175.0" y2="504" stroke="var(--line)" stroke-opacity="0.65"/>
+<text x="175.0" y="520" text-anchor="middle" fill="var(--muted)" font-size="10.5">0 мс</text>
+<line x1="386.7" y1="304" x2="386.7" y2="504" stroke="var(--line)" stroke-opacity="0.65"/>
+<text x="386.7" y="520" text-anchor="middle" fill="var(--muted)" font-size="10.5">1 000 мс</text>
+<line x1="598.3" y1="304" x2="598.3" y2="504" stroke="var(--line)" stroke-opacity="0.65"/>
+<text x="598.3" y="520" text-anchor="middle" fill="var(--muted)" font-size="10.5">2 000 мс</text>
+<line x1="810.0" y1="304" x2="810.0" y2="504" stroke="var(--line)" stroke-opacity="0.65"/>
+<text x="810.0" y="520" text-anchor="middle" fill="var(--muted)" font-size="10.5">3 000 мс</text>
+<text x="165" y="333.0" text-anchor="end" fill="var(--ink)" font-size="11.5" font-weight="600">Writers (POST /ingest)</text>
+<rect x="175" y="312.0" width="99.4" height="14" rx="3" fill="var(--teal)" fill-opacity="0.88"/>
+<rect x="175" y="331.0" width="539.6" height="15" rx="3" fill="var(--bad)" fill-opacity="0.86"/>
+<text x="280.4" y="323.0" fill="var(--teal)" font-size="10.2" font-weight="600">469.5 мс</text>
+<text x="720.6" y="342.0" fill="var(--bad)" font-size="10.8" font-weight="700">2549.3 мс (5.43×)</text>
+<text x="165" y="383.0" text-anchor="end" fill="var(--ink)" font-size="11.5" font-weight="600">GET /market/butterfly</text>
+<rect x="175" y="362.0" width="213.5" height="14" rx="3" fill="var(--teal)" fill-opacity="0.88"/>
+<rect x="175" y="381.0" width="416.7" height="15" rx="3" fill="var(--bad)" fill-opacity="0.86"/>
+<text x="394.5" y="373.0" fill="var(--teal)" font-size="10.2" font-weight="600">1008.5 мс</text>
+<text x="597.7" y="392.0" fill="var(--bad)" font-size="10.8" font-weight="700">1968.6 мс (1.95×)</text>
+<text x="165" y="433.0" text-anchor="end" fill="var(--ink)" font-size="11.5" font-weight="600">GET /market/twins (all)</text>
+<rect x="175" y="412.0" width="145.6" height="14" rx="3" fill="var(--teal)" fill-opacity="0.88"/>
+<rect x="175" y="431.0" width="354.4" height="15" rx="3" fill="var(--bad)" fill-opacity="0.86"/>
+<text x="326.6" y="423.0" fill="var(--teal)" font-size="10.2" font-weight="600">688.0 мс</text>
+<text x="535.4" y="442.0" fill="var(--bad)" font-size="10.8" font-weight="700">1674.4 мс (2.43×)</text>
+<text x="165" y="483.0" text-anchor="end" fill="var(--ink)" font-size="11.5" font-weight="600">GET /market/sessions</text>
+<rect x="175" y="462.0" width="18.5" height="14" rx="3" fill="var(--teal)" fill-opacity="0.88"/>
+<rect x="175" y="481.0" width="57.0" height="15" rx="3" fill="var(--bad)" fill-opacity="0.86"/>
+<text x="199.5" y="473.0" fill="var(--teal)" font-size="10.2" font-weight="600">87.4 мс</text>
+<text x="238.0" y="492.0" fill="var(--bad)" font-size="10.8" font-weight="700">269.3 мс (3.08×)</text>
+<g transform="translate(175,546)" font-size="10.8" fill="var(--muted)"><rect x="0" y="-9" width="13" height="10" rx="2" fill="var(--teal)"/><text x="18" y="0">Покой на 100k (p50 мс)</text><rect x="195" y="-9" width="13" height="10" rx="2" fill="var(--bad)"/><text x="213" y="0">Mixed OLTP/OLAP на 100k (p50 мс и кратность деградации)</text></g>
+</svg></div>
+    <div class="tbl-wrap">
+      <table>
+        <thead><tr><th>Ступень (факт)</th><th>dedup scan</th><th>MinIO obj</th><th>CH parts</th><th>ingest p50</th><th>butterfly p50</th><th>twins p50</th><th>sessions p50</th><th>tables p50</th></tr></thead>
+        <tbody><tr><td><b>10k</b> <small class='mut'>(14 625)</small></td><td class='num'>577.6k</td><td class='num'>15</td><td class='num'>1</td><td class='num'>423.1</td><td class='num'><b>398.4</b></td><td class='num'>1 029.8</td><td class='num'>294.1</td><td class='num'>324.6</td></tr><tr><td><b>30k</b> <small class='mut'>(34 625)</small></td><td class='num'>1.06M</td><td class='num'>33</td><td class='num'>4</td><td class='num'>408.2</td><td class='num'><b>474.6</b></td><td class='num'>1 295.7</td><td class='num'>77.8</td><td class='num'>503.0</td></tr><tr><td><b>60k</b> <small class='mut'>(64 625)</small></td><td class='num'>1.68M</td><td class='num'>56</td><td class='num'>5</td><td class='num'>490.8</td><td class='num'><b>948.7</b></td><td class='num'>1 130.0</td><td class='num'>310.5</td><td class='num'>275.9</td></tr><tr><td><b>100k</b> <small class='mut'>(104 625)</small></td><td class='num'>2.45M</td><td class='num'>84</td><td class='num'>6</td><td class='num'>469.5</td><td class='num'><b>1 008.5</b></td><td class='num'>688.0</td><td class='num'>87.4</td><td class='num'>262.4</td></tr></tbody>
+      </table>
+    </div>
+  </section>
+
+  <!-- 8. 10 узких мест и план оптимизации -->
+  <section id="bottlenecks" class="card">
+    <h2>8. Топ-10 узких мест и план оптимизации на следующий этап</h2>
+    <p class="mut">Каждое узкое место привязано к конкретным строкам кода (аудит #25) и подтверждено замерами из <code>results_baseline.json</code>. Все планируемые оптимизации сохраняют совместимость с Proxmox (чистый stdlib + существующие пакеты <code>requirements.txt</code>).</p>
+    <div class="tbl-wrap">
+      <table>
+        <thead><tr><th>#</th><th>Приоритет</th><th>Узкое место и код</th><th>Подтверждение в baseline</th><th>План оптимизации</th><th>Ожидаемый эффект</th></tr></thead>
+        <tbody><tr><td class='num'><b>1</b></td><td><span class='pill bad'>P0</span></td><td><b>Пересоздание клиентов CH/PG/MinIO и DDL на каждый HTTP-запрос</b><br><code class='loc'>service/app.py:97-107, analytics_firm/db.py:10-18</code></td><td>batch=1 даёт лишь 2.42 RPS (p50=399.0 мс); на c=32 pg_peak=32/100 (32 idle_in_tx) при CPU PG 0.01–0.02% и CH 1.50–23.68%.</td><td>Пул соединений PostgreSQL (ThreadedConnectionPool), thread-local клиенты CH и синглтон MinIO; вынести CREATE DATABASE IF NOT EXISTS однократно на старт.</td><td class='ok-txt'>−150..250 мс/запрос, потолок RPS ×2–3, устранение роста соединений PG 1:1.</td></tr><tr><td class='num'><b>2</b></td><td><span class='pill bad'>P0</span></td><td><b>2× counts() с полным s3.list_objects(&#x27;sandbox-&#x27;) и LIKE/FINAL</b><br><code class='loc'>service/sandbox.py:107-118, 137, 151</code></td><td>counts_sandbox_and_seen забирает 40.9% CH-времени в ingest_clean_500 и 60.3% (3.53M строк) в Сценарии 2; в MinIO число объектов sandbox-* растёт 15 → 84 (O(N) на запрос).</td><td>Убрать before/after counts() с горячего пути POST /api/ingest (вынести в отдельный ?with_counts=1 или UI-запрос), не сканировать MinIO при записи.</td><td class='ok-txt'>−40..60% времени ClickHouse, снятие O(N²) деградации MinIO.</td></tr><tr><td class='num'><b>3</b></td><td><span class='pill bad'>P0</span></td><td><b>Двойная валидация и двойной full-scan _existing_ids() без фильтра ключа</b><br><code class='loc'>service/sandbox.py:138, analytics_firm/loader.py:14-20, 71</code></td><td>dedup_existing_ids линейно сканирует всю market_trades: 577.6k → 2.45M строк (18.2% CH в ingest_clean); ref_final_lookups добавляет ещё 26.4% CH.</td><td>Убрать повторный classify_rows(); добавить в _existing_ids() фильтр по session_id и диапазону event_time (попадание в первичный ключ); кеш справочников с коротким TTL.</td><td class='ok-txt'>Снижение скана дедупликации на порядки и −50% ref_final_lookups.</td></tr><tr><td class='num'><b>4</b></td><td><span class='pill bad'>P0</span></td><td><b>Коллизия миллисекундного batch_id (sandbox-{ms}) и гонка дедупликации</b><br><code class='loc'>service/sandbox.py:139</code></td><td>На baseline потолке 6.02 RPS зафиксировано 0/352 skipped_batch, но при росте до 30–100+ RPS совпадение мс неизбежно вызовет перезапись в MinIO и тихую потерю батча.</td><td>Генерировать batch_id с уникальным суффиксом sandbox-{ms}-{uuid8}, добавить детерминированную идемпотентность и явный статус конфликта.</td><td class='ok-txt'>Полное устранение риска потери записей при высокой конкурентности.</td></tr><tr><td class='num'><b>5</b></td><td><span class='pill run'>P1</span></td><td><b>N+1 вставка карантина в PostgreSQL + двойной readback из CH и PG</b><br><code class='loc'>analytics_firm/stack.py:81-84, service/sandbox.py:142</code></td><td>25 бракованных строк в ingest_dirty_500 добавляют +93.4 мс к clean (417.9 → 511.3 мс).</td><td>Заменить цикл INSERT на пакетный psycopg2.extras.execute_values за 1 round-trip; передавать список реджектов в памяти без повторных SELECT из CH и PG.</td><td class='ok-txt'>Снижение штрафа за бракованный батч с +93 мс до &lt; 10 мс.</td></tr><tr><td class='num'><b>6</b></td><td><span class='pill run'>P1</span></td><td><b>Полный пересчёт свечей всей сессии на ?candles=1 и раздувание ReplacingMergeTree</b><br><code class='loc'>analytics_firm/analytics.py:10-24, service/sandbox.py:146</code></td><td>Пилообразное раздувание agg_ohlcv_1m до 5.0× (2 650 физ. vs 530 FINAL, 5 партов); build_ohlcv перечитал 385.6k строк (+41.1 мс / 9.0%, рост latency +12.3%).</td><td>Инкрементальный пересчёт только затронутых батчем минут [min_minute, max_minute] либо переход на Materialized View + AggregatingMergeTree.</td><td class='ok-txt'>Сложность O(batch_minutes) вместо O(session_trades), кратное падение write amplification.</td></tr><tr><td class='num'><b>7</b></td><td><span class='pill run'>P1</span></td><td><b>Тяжёлый butterfly_effect: оконная сортировка + выгрузка всей сессии в Python</b><br><code class='loc'>analytics_firm/market_analysis.py:302-322</code></td><td>Деградация p50 в 2.53× на 10k → 100k (398.4 → 1 008.5 мс, 40.4% CH на тире 100k); в Mixed на 100k — 1 968.6 мс.</td><td>Считать общий VWAP и VWAP без top-N% целиком в SQL ClickHouse, возвращая в Python только агрегаты и LIMIT 30 крупнейших сделок.</td><td class='ok-txt'>Ускорение butterfly на 100k в 15–30× (с ~1000 мс до 20–60 мс).</td></tr><tr><td class='num'><b>8</b></td><td><span class='pill run'>P1</span></td><td><b>Мелкие синхронные MergeTree-парты при частых батчах</b><br><code class='loc'>analytics_firm/loader.py:74-82</code></td><td>При batch=1 и batch=50 держится 5 активных партов market_trades, при c=32 — 6 партов; при дальнейшем росте RPS возрастёт нагрузка на фоновые слияния и риск Too many parts.</td><td>Включить async_insert=1 (с wait_for_async_insert=1 для гарантии записи) или микро-буферизацию одиночных сделок.</td><td class='ok-txt'>Стабильно малое число партов и ускорение SELECT ... FINAL.</td></tr><tr><td class='num'><b>9</b></td><td><span class='pill mut'>P2</span></td><td><b>Тяжёлый find_twins под Python GIL + ThreadingHTTPServer (HTTP/1.0 без лимита потоков)</b><br><code class='loc'>analytics_firm/market_analysis.py:144-205, service/app.py:461</code></td><td>twins_all в Mixed на 100k деградировал в 2.43× (688.0 → 1 674.4 мс); на c=32 p50 writers вырос до 5 539.5 мс при плато RPS (5.88).</td><td>Включить HTTP/1.1 keep-alive и ограниченный пул воркеров (или multi-worker WSGI/ASGI); в find_twins фильтровать историю в SQL по minute &lt; target_start и кешировать свечи.</td><td class='ok-txt'>Снижение конкуренции за GIL и выравнивание p95/p99 в Mixed-нагрузке.</td></tr><tr><td class='num'><b>10</b></td><td><span class='pill mut'>P2</span></td><td><b>Объёмный синхронный JSON-ответ verdict_rows на каждую входную строку</b><br><code class='loc'>service/sandbox.py:92-100, 150</code></td><td>Для batch=2000 (2 822.5 trades/s, p50=618.9 мс) и до 5000 строк сервис сериализует ~0.5–1.5 МБ JSON обратно на каждый вызов (на фоне dry=114.0 мс).</td><td>Возвращать по умолчанию компактный summary + список rejects; полные построчные verdict_rows отдавать только по явному флагу ?verbose=1 для UI-песочницы.</td><td class='ok-txt'>−80..95% объёма ответа и снижение нагрузки на JSON-сериализацию под GIL.</td></tr></tbody>
+      </table>
+    </div>
+  </section>
+
+  <!-- 9. Паспорт стенда, методика и воспроизведение -->
+  <section id="passport" class="card">
+    <h2>9. Паспорт стенда, методика и команды воспроизведения</h2>
+    <div class="two-col">
+      <div>
+        <h3>Характеристики хоста и контейнеров</h3>
+        <div class="tbl-wrap">
+          <table>
+            <tbody>
+              <tr><td><b>CPU / RAM хоста</b></td><td>AMD Ryzen 5 7535HS (6C/12T, 3.30 ГГц) · 15.24 GiB RAM</td></tr>
+              <tr><td><b>ОС / Python</b></td><td>Windows-11-10.0.26300-SP0 · Python 3.12.0 (<code>.venv</code>)</td></tr>
+              <tr><td><b>Docker / WSL2</b></td><td>Docker version 27.4.0, build bde2b89 · WSL2 (12 vCPU / 7.386 GiB RAM)</td></tr>
+              <tr><td><b>ClickHouse</b></td><td><code>clickhouse/clickhouse-server:23.11-alpine</code> (23.11.5.29, :8124→8123, RAM: 527.8MiB / 7.386GiB)</td></tr>
+              <tr><td><b>PostgreSQL</b></td><td><code>postgres:15-alpine</code> (15.18, :5433→5432, max_connections=100, RAM: 29.2MiB / 7.386GiB)</td></tr>
+              <tr><td><b>MinIO (S3)</b></td><td><code>minio/minio:latest</code> (1 бакетов, :39010→9000, RAM: 96.98MiB / 7.386GiB)</td></tr>
+              <tr><td><b>Исходные данные</b></td><td>CH <code>market_trades=14 458</code> (DEMO-SIM=14 400), <code>agg_ohlcv_1m=7 238</code>; PG <code>ingest_jobs=2</code>, <code>quarantine=5</code>; MinIO <code>11</code> объектов (78 315 Б)</td></tr>
+              <tr><td><b>Пост-очистка</b></td><td>Удалено MinIO sandbox: <b>99</b>; остаток sandbox: CH=<b>0</b>, PG=<b>0</b>, MinIO=<b>0</b>; DEMO-SIM=<b>14 400</b> (сохранён)</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+      <div>
+        <h3>Методика и честные оговорки</h3>
+        <div class="note">
+          <b>Фоновые контейнеры Docker-хоста:</b> помимо 3 контейнеров ADM на хосте работал <b>21 сторонний контейнер</b> (<code>cvat_*</code> / <code>nuclio_*</code>), который намеренно не останавливался. Абсолютные задержки зафиксированы как единая точка отсчёта (baseline) для сравнения «до/после оптимизаций» на том же стенде.
+        </div>
+        <div class="note">
+          <b>Эталонный лог сделок (<code>advisory_firm/loadtest/sample_trades.jsonl</code>):</b> 200 строк JSONL (<b>170 valid</b>, <b>20 duplicates</b> — внутри- и межпакетных, <b>10 rejects</b> всех 6 правил: <code>forbidden_field</code>, <code>outside_session_hours</code>, <code>bad_price</code>, <code>bad_quantity</code>, <code>ticker_not_admitted_to_session</code>, <code>foreign_source</code>). Детерминированный генератор <code>generator.py</code> моделирует сессию <code>20990103</code> (SBER, <code>2026-10-29T10:00:00..18:50:00</code>, 530 мин) со случайным блужданием цены от 298.50, U-кривой объёма и ~0.8% крупных сделок для <code>butterfly_effect</code>.
+        </div>
+        <h3>Команды воспроизведения (до / после оптимизации)</h3>
+        <pre># 1. Проверка/перезапуск локального стенда (Windows)
+powershell -ExecutionPolicy Bypass -File advisory_firm\deploy\local_win.ps1 -Action status
+
+# 2. Полный прогон 4 сценариев + stage breakdown (сохранение JSON)
+advisory_firm\.venv\Scripts\python.exe -m loadtest.run_loadtest `
+  --url http://127.0.0.1:8765 --tag baseline `
+  --output advisory_firm/loadtest/results_baseline.json
+
+# 3. Пересборка HTML и Markdown отчётов из любого JSON-прогона
+advisory_firm\.venv\Scripts\python.exe advisory_firm/loadtest/render_report.py `
+  advisory_firm/loadtest/results_baseline.json `
+  --html advisory_firm/loadtest/report.html `
+  --md advisory_firm/docs/LOAD_TEST_REPORT.md</pre>
+      </div>
+    </div>
+  </section>
+</main>
+<script>
+function toggleTheme() {
+  const root = document.documentElement;
+  const cur = root.getAttribute("data-theme");
+  const prefersDark = window.matchMedia && window.matchMedia("(prefers-color-scheme: dark)").matches;
+  const next = cur ? (cur === "dark" ? "light" : "dark") : (prefersDark ? "light" : "dark");
+  root.setAttribute("data-theme", next);
+}
+</script>
+</body>
+</html>

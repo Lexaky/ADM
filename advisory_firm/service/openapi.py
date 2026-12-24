@@ -30,6 +30,11 @@ def spec():
     err = {"description": "Ошибка", "content": {"application/json": {"schema": {"$ref": "#/components/schemas/Error"}}}}
     ok = lambda ref, d="Успешно": {"description": d, "content": {"application/json": {"schema": {"$ref": f"#/components/schemas/{ref}"}}}}
     id_param = lambda name: {"name": name, "in": "path", "required": True, "schema": {"type": "string"}, "description": "Идентификатор из ответа запуска"}
+    engine_param = {
+        "name": "engine", "in": "query",
+        "schema": {"type": "string", "enum": ["baseline", "optimized"], "default": "baseline"},
+        "description": "Движок выполнения: `baseline` (исходный) или `optimized` (пулы, MV, SQL push-down, индекс окон)",
+    }
     return {
         "openapi": "3.0.3",
         "info": {
@@ -50,6 +55,7 @@ def spec():
             {"name": "Загрузка сделок", "description": "Подать свой JSON и посмотреть реакцию системы"},
             {"name": "Данные", "description": "Просмотр таблиц PostgreSQL, ClickHouse и файлов MinIO"},
             {"name": "Рыночная аналитика", "description": "Исторические аналоги и вклад крупных сделок в VWAP"},
+            {"name": "Нагрузочное тестирование", "description": "Живой прогон 5 нагрузочных сценариев (baseline, optimized, парный compare) и очистка песочницы"},
             {"name": "Тесты", "description": "15 тестов на сложные задачи БД"},
             {"name": "Служебное", "description": "Состояние служб, наполнение и очистка баз"},
         ],
@@ -59,17 +65,20 @@ def spec():
                 "description": "Тело запроса — сам JSON: список записей или таблица `trades` в формате ISS. "
                                "С `dry=1` пакет только разбирается, в базы ничего не пишется.",
                 "parameters": [
+                    engine_param,
                     {"name": "dry", "in": "query", "schema": {"type": "string", "enum": ["1"]},
                      "description": "`1` — разбор без записи в базы"},
                     {"name": "candles", "in": "query", "schema": {"type": "string", "enum": ["1"]},
-                     "description": "`1` — после записи пересчитать минутные свечи сессии"}],
+                     "description": "`1` — после записи пересчитать минутные свечи сессии"},
+                    {"name": "compact", "in": "query", "schema": {"type": "string", "enum": ["1"]},
+                     "description": "`1` — компактный ответ (для `engine=optimized` не сериализует длинный массив verdict_rows)"}],
                 "requestBody": {"required": True, "content": {"application/json": {
                     "schema": {"oneOf": [{"type": "array", "items": {"$ref": "#/components/schemas/Trade"}, "maxItems": 5000},
                                          {"$ref": "#/components/schemas/IssTrades"}]},
                     "examples": ingest_examples}}},
                 "responses": {"200": {"description": "Вердикт по каждой записи. Без `dry=1` в ответе ещё карантин, счётчики до и после и свечи",
                                       "content": {"application/json": {"schema": {"$ref": "#/components/schemas/IngestResult"}}}},
-                              "401": {"description": "Нужен логин и пароль"}, "500": err}}},
+                              "400": err, "401": {"description": "Нужен логин и пароль"}, "500": err}}},
             "/api/ingest/session": {"post": {
                 "tags": ["Загрузка сделок"], "summary": "Закрыть или открыть сессию-песочницу",
                 "description": "Меняет только статус. После закрытия загрузчик отклоняет все сделки сессии (`session_closed`). "
@@ -82,7 +91,8 @@ def spec():
             "/api/status": {"get": {"tags": ["Служебное"], "summary": "Состояние ClickHouse, PostgreSQL и MinIO",
                                     "responses": {"200": ok("ServiceStatus")}}},
             "/api/tables": {"get": {"tags": ["Данные"], "summary": "Список таблиц с числом строк",
-                                    "responses": {"200": ok("Tables")}}},
+                                    "parameters": [engine_param],
+                                    "responses": {"200": ok("Tables"), "400": err}}},
             "/api/table": {"get": {
                 "tags": ["Данные"], "summary": "Содержимое таблицы (по 30 строк)",
                 "parameters": [
@@ -93,28 +103,82 @@ def spec():
                 "responses": {"200": ok("TablePage"), "404": err}}},
             "/api/market/sessions": {"get": {
                 "tags": ["Рыночная аналитика"], "summary": "Сессии с минутными свечами и числом сделок",
-                "parameters": [{"name": "ticker_id", "in": "query", "schema": {"type": "integer"}, "example": 1}],
+                "parameters": [
+                    engine_param,
+                    {"name": "ticker_id", "in": "query", "schema": {"type": "integer"}, "example": 1}],
                 "responses": {"200": {"description": "Список сессий"}, "400": err}}},
             "/api/market/twins": {"get": {
-                "tags": ["Рыночная аналитика"], "summary": "Найти исторические двойники участка графика",
-                "description": "Сравнивает непрерывные окна 15–30 минут по нормированной цене, относительному объёму и диапазону свечей. Возвращает до 10 непересекающихся аналогов, их графики и фактическое продолжение. Это исследование истории, не прогноз.",
+                "tags": ["Рыночная аналитика"], "summary": "Найти исторические двойники участка графика и оценить ДИ",
+                "description": (
+                    "Сравнивает непрерывные окна 15–30 минут по нормированной цене, относительному объёму, "
+                    "диапазону свечей (RMSE) и корреляции Пирсона. Поддерживает три режима поиска (`self` — "
+                    "самоподобие той же бумаги, `twins` — поиск двойников среди других бумаг, `all` — весь рынок), "
+                    "возвращает до 30 непересекающихся аналогов, их графики, фактическое продолжение на +5/+15/+30 мин "
+                    "и статистическую проверку достоверности паттерна через точный двусторонний t-интервал Стьюдента "
+                    "и поминутную траекторию доверительного коридора."
+                ),
                 "parameters": [
+                    engine_param,
                     {"name": "ticker_id", "in": "query", "required": True, "schema": {"type": "integer"}, "example": 1},
                     {"name": "session_id", "in": "query", "required": True, "schema": {"type": "integer"}, "example": 290020261029},
                     {"name": "end", "in": "query", "schema": {"type": "string", "format": "date-time"}, "description": "Конец эталонного участка; по умолчанию последняя свеча сессии"},
                     {"name": "length", "in": "query", "schema": {"type": "integer", "minimum": 15, "maximum": 30, "default": 20}},
-                    {"name": "limit", "in": "query", "schema": {"type": "integer", "minimum": 1, "maximum": 10, "default": 5}}],
-                "responses": {"200": {"description": "Эталон, оценки сходства, графики и доходность после аналогов"}, "400": err}}},
+                    {"name": "limit", "in": "query", "schema": {"type": "integer", "minimum": 1, "maximum": 30, "default": 5},
+                     "description": "Максимальное количество непересекающихся аналогов (1–30)"},
+                    {"name": "mode", "in": "query", "schema": {"type": "string", "enum": ["self", "twins", "all"], "default": "self"},
+                     "description": "`self` — авторегрессия по той же бумаге; `twins` — двойники среди других бумаг; `all` — весь рынок"},
+                    {"name": "confidence", "in": "query", "schema": {"type": "number", "minimum": 0.80, "maximum": 0.99, "default": 0.95},
+                     "description": "Уровень доверия для двустороннего t-интервала Стьюдента (0.80–0.99, напр. 0.90, 0.95, 0.99; также принимаются 90/95/99)"}],
+                "responses": {"200": ok("TwinsResult", "Эталон, аналоги с оценками сходства и корреляции, сводка ДИ по горизонтам, поминутная траектория и вердикт"), "400": err}}},
             "/api/market/butterfly": {"get": {
                 "tags": ["Рыночная аналитика"], "summary": "Эффект бабочки: VWAP без доли крупнейших сделок",
                 "description": "Ранжирует сделки по обороту и пересчитывает VWAP без выбранной доли крупнейших. Показывает вклад в статистику, а не модель рынка без сделок.",
                 "parameters": [
+                    engine_param,
                     {"name": "ticker_id", "in": "query", "required": True, "schema": {"type": "integer"}, "example": 1},
                     {"name": "session_id", "in": "query", "required": True, "schema": {"type": "integer"}, "example": 290020261029},
                     {"name": "start", "in": "query", "schema": {"type": "string", "format": "date-time"}},
                     {"name": "end", "in": "query", "schema": {"type": "string", "format": "date-time"}},
                     {"name": "top_percent", "in": "query", "schema": {"type": "number", "exclusiveMinimum": 0, "maximum": 50, "default": 1}}],
                 "responses": {"200": {"description": "VWAP, VWAP без крупных сделок, разница и доля оборота"}, "400": err}}},
+            "/api/loadtest/state": {"get": {
+                "tags": ["Нагрузочное тестирование"],
+                "summary": "Состояние нагрузочного модуля: сценарии, оптимизации, пресеты и последние прогоны",
+                "responses": {"200": ok("LoadTestState")}}},
+            "/api/loadtest/run": {"post": {
+                "tags": ["Нагрузочное тестирование"],
+                "summary": "Запустить фоновый нагрузочный прогон (baseline / optimized / compare)",
+                "requestBody": {"required": False, "content": {"application/json": {"schema": {"$ref": "#/components/schemas/LoadTestRunRequest"}}}},
+                "responses": {
+                    "200": {"description": "Идентификатор запущенного задания",
+                            "content": {"application/json": {"schema": {"type": "object", "properties": {"id": {"type": "string"}}}}}},
+                    "400": err,
+                    "409": err,
+                }}},
+            "/api/loadtest/job/{id}": {"get": {
+                "tags": ["Нагрузочное тестирование"],
+                "summary": "Живой прогресс, лог и результаты нагрузочного задания",
+                "parameters": [id_param("id")],
+                "responses": {"200": ok("LoadTestJob"), "404": err}}},
+            "/api/loadtest/job/{id}/stop": {"post": {
+                "tags": ["Нагрузочное тестирование"],
+                "summary": "Мягкая остановка активного нагрузочного прогона",
+                "parameters": [id_param("id")],
+                "responses": {
+                    "200": {"description": "Сигнал остановки отправлен",
+                            "content": {"application/json": {"schema": {"type": "object", "properties": {
+                                "ok": {"type": "boolean"}, "id": {"type": "string"}, "status": {"type": "string"}}}}}},
+                    "404": err,
+                }}},
+            "/api/loadtest/clear": {"post": {
+                "tags": ["Нагрузочное тестирование"],
+                "summary": "Очистить только данные песочницы sandbox-* в ClickHouse, PostgreSQL и MinIO (DEMO-SIM не затрагивается)",
+                "responses": {
+                    "200": {"description": "Результат очистки песочницы",
+                            "content": {"application/json": {"schema": {"type": "object", "properties": {
+                                "ok": {"type": "boolean"}, "cleanup": {"type": "object"}}}}}},
+                    "409": err,
+                }}},
             "/api/minio": {"get": {"tags": ["Данные"], "summary": "Объекты в бакете raw-market (сырьё)",
                                    "responses": {"200": {"description": "Список объектов", "content": {"application/json": {"schema": {
                                        "type": "array", "items": {"type": "object", "properties": {"key": {"type": "string"}, "size": {"type": "integer"}}}}}}}}}},
@@ -201,6 +265,151 @@ def spec():
                         "status": {"type": "string", "enum": ["pending", "running", "passed", "failed", "error", "skipped"]}, "duration": {"type": "number", "nullable": True},
                         "sql": {"type": "array", "items": {"type": "object"}}, "error": {"type": "string"}}}}}},
                 "Job": {"type": "object", "properties": {"id": {"type": "string"}, "status": {"type": "string", "enum": ["running", "done", "error"]}, "lines": {"type": "array", "items": {"type": "string"}}}},
+                "HorizonStats": {"type": "object", "properties": {
+                    "n": {"type": "integer"},
+                    "mean": {"type": "number", "nullable": True},
+                    "median": {"type": "number", "nullable": True},
+                    "weighted_mean": {"type": "number", "nullable": True},
+                    "std": {"type": "number", "nullable": True},
+                    "se": {"type": "number", "nullable": True},
+                    "ci_low": {"type": "number", "nullable": True},
+                    "ci_high": {"type": "number", "nullable": True},
+                    "q_low": {"type": "number", "nullable": True},
+                    "q_high": {"type": "number", "nullable": True},
+                    "positive_share": {"type": "number", "nullable": True},
+                    "negative_share": {"type": "number", "nullable": True},
+                    "direction": {"type": "string", "enum": ["up", "down", "flat"]},
+                    "direction_agreement": {"type": "number", "nullable": True},
+                    "t_stat": {"type": "number", "nullable": True},
+                    "p_value": {"type": "number", "nullable": True},
+                    "excludes_zero": {"type": "boolean"},
+                    "significant": {"type": "boolean"},
+                }},
+                "TrajectoryPoint": {"type": "object", "properties": {
+                    "offset": {"type": "integer", "minimum": 1, "maximum": 30},
+                    "n": {"type": "integer"},
+                    "mean": {"type": "number"},
+                    "median": {"type": "number"},
+                    "ci_low": {"type": "number", "nullable": True},
+                    "ci_high": {"type": "number", "nullable": True},
+                    "min": {"type": "number"},
+                    "max": {"type": "number"},
+                }},
+                "PatternVerdict": {"type": "object", "properties": {
+                    "status": {"type": "string", "enum": ["reliable", "weak", "insufficient"]},
+                    "title": {"type": "string"},
+                    "explanation": {"type": "string"},
+                    "best_horizon": {"type": "string", "nullable": True},
+                    "avg_score": {"type": "number", "nullable": True},
+                    "avg_pearson_r": {"type": "number", "nullable": True},
+                }},
+                "ConfidenceSummary": {"type": "object", "properties": {
+                    "level": {"type": "number", "example": 0.95},
+                    "alpha": {"type": "number", "example": 0.05},
+                    "n_matches": {"type": "integer"},
+                    "horizons": {"type": "object", "properties": {
+                        "5": {"$ref": "#/components/schemas/HorizonStats"},
+                        "15": {"$ref": "#/components/schemas/HorizonStats"},
+                        "30": {"$ref": "#/components/schemas/HorizonStats"},
+                    }},
+                    "trajectory": {"type": "array", "items": {"$ref": "#/components/schemas/TrajectoryPoint"}},
+                    "verdict": {"$ref": "#/components/schemas/PatternVerdict"},
+                }},
+                "TwinsResult": {"type": "object", "properties": {
+                    "ticker_id": {"type": "integer"},
+                    "ticker": {"type": "string"},
+                    "session_id": {"type": "integer"},
+                    "length": {"type": "integer"},
+                    "limit": {"type": "integer"},
+                    "mode": {"type": "string", "enum": ["self", "twins", "all"]},
+                    "confidence_level": {"type": "number"},
+                    "target": {"type": "object"},
+                    "matches": {"type": "array", "items": {"type": "object"}},
+                    "confidence": {"$ref": "#/components/schemas/ConfidenceSummary"},
+                    "method": {"type": "string"},
+                    "disclaimer": {"type": "string"},
+                }},
+                "LoadTestRunRequest": {"type": "object", "properties": {
+                    "engine": {"type": "string", "enum": ["baseline", "optimized", "compare"], "default": "baseline"},
+                    "preset": {"type": "string", "enum": ["quick", "full"], "default": "quick"},
+                    "scenarios": {
+                        "type": "array",
+                        "items": {"type": "string", "enum": [
+                            "ingest_volume", "analytics_summary", "twins_storm", "mixed_realtime", "concurrency_stress"]},
+                        "description": "По умолчанию запускаются все 5 сценариев",
+                    },
+                }},
+                "LoadTestLatency": {"type": "object", "properties": {
+                    "min": {"type": "number", "nullable": True},
+                    "avg": {"type": "number", "nullable": True},
+                    "p50": {"type": "number", "nullable": True},
+                    "p90": {"type": "number", "nullable": True},
+                    "p95": {"type": "number", "nullable": True},
+                    "p99": {"type": "number", "nullable": True},
+                    "max": {"type": "number", "nullable": True},
+                }},
+                "LoadTestScenarioResult": {"type": "object", "properties": {
+                    "id": {"type": "string"},
+                    "title": {"type": "string"},
+                    "requests": {"type": "integer"},
+                    "ok": {"type": "integer"},
+                    "errors": {"type": "integer"},
+                    "skipped_batch": {"type": "integer"},
+                    "trades_submitted": {"type": "integer"},
+                    "trades_accepted": {"type": "integer"},
+                    "duration_s": {"type": "number"},
+                    "rps": {"type": "number"},
+                    "trades_per_sec": {"type": "number"},
+                    "latency_ms": {"$ref": "#/components/schemas/LoadTestLatency"},
+                    "pg_peak_conn": {"type": "integer"},
+                    "ch_queries_per_req": {"type": "number"},
+                    "extra": {"type": "object"},
+                    "steps": {"type": "array", "items": {"type": "object"}},
+                    "breakdown": {"type": "object"},
+                }},
+                "LoadTestRun": {"type": "object", "properties": {
+                    "engine": {"type": "string", "enum": ["baseline", "optimized"]},
+                    "preset": {"type": "string", "enum": ["quick", "full"]},
+                    "started_at": {"type": "string"},
+                    "finished_at": {"type": "string"},
+                    "elapsed_s": {"type": "number"},
+                    "total_requests": {"type": "integer"},
+                    "total_trades_processed": {"type": "integer"},
+                    "total_errors": {"type": "integer"},
+                    "total_skipped_batch": {"type": "integer"},
+                    "overall_rps": {"type": "number"},
+                    "scenarios": {"type": "object", "additionalProperties": {"$ref": "#/components/schemas/LoadTestScenarioResult"}},
+                }},
+                "LoadTestComparison": {"type": "object", "properties": {
+                    "overall_rps_x": {"type": "number", "nullable": True},
+                    "avg_p95_reduction_pct": {"type": "number", "nullable": True},
+                    "pg_peak_reduction_pct": {"type": "number", "nullable": True},
+                    "scenarios": {"type": "object"},
+                }},
+                "LoadTestJob": {"type": "object", "properties": {
+                    "id": {"type": "string"},
+                    "engine": {"type": "string", "enum": ["baseline", "optimized", "compare"]},
+                    "preset": {"type": "string", "enum": ["quick", "full"]},
+                    "status": {"type": "string", "enum": ["running", "done", "stopped", "error"]},
+                    "elapsed_s": {"type": "number"},
+                    "progress_pct": {"type": "number"},
+                    "current_scenario": {"type": "string", "nullable": True},
+                    "current_engine": {"type": "string", "nullable": True},
+                    "log": {"type": "array", "items": {"type": "string"}},
+                    "baseline": {"$ref": "#/components/schemas/LoadTestRun", "nullable": True},
+                    "optimized": {"$ref": "#/components/schemas/LoadTestRun", "nullable": True},
+                    "comparison": {"$ref": "#/components/schemas/LoadTestComparison", "nullable": True},
+                    "error": {"type": "string", "nullable": True},
+                }},
+                "LoadTestState": {"type": "object", "properties": {
+                    "scenarios": {"type": "array", "items": {"type": "object"}},
+                    "optimizations": {"type": "array", "items": {"type": "object"}},
+                    "presets": {"type": "object"},
+                    "active_job": {"$ref": "#/components/schemas/LoadTestJob", "nullable": True},
+                    "last_baseline": {"$ref": "#/components/schemas/LoadTestRun", "nullable": True},
+                    "last_optimized": {"$ref": "#/components/schemas/LoadTestRun", "nullable": True},
+                    "comparison": {"$ref": "#/components/schemas/LoadTestComparison", "nullable": True},
+                }},
             },
         },
     }

@@ -20,13 +20,13 @@ from urllib.parse import parse_qs, urlparse
 ROOT = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(ROOT))
 
-import pgserver
 import psycopg2
+import psycopg2.extensions
 
-from analytics_firm import jobs, market_analysis
+from analytics_firm import jobs, market_analysis, optimized
 from analytics_firm.db import Db
 from analytics_firm.stack import RAW_BUCKET
-from service import openapi, sandbox
+from service import load_runner, openapi, sandbox
 from service.tests_meta import DB_TESTS
 
 HOST, PORT = "127.0.0.1", int(os.getenv("SERVICE_PORT", "8765"))
@@ -55,22 +55,51 @@ def _json(o):
 
 # ---------- подключения ----------
 
+def _external_pg_params():
+    dsn = os.getenv("PG_DSN", "").strip()
+    if not dsn:
+        return None
+    try:
+        params = psycopg2.extensions.parse_dsn(dsn)
+    except Exception:
+        return None
+    if os.getenv("PG_EXTERNAL", "").strip().lower() in ("1", "true", "yes"):
+        return params
+    host = params.get("host", "")
+    # На Linux/Proxmox PG_DSN указывает unix-сокет (host=/.../pgdata) -> используем pgserver.
+    if host and not host.startswith("/"):
+        return params
+    return None
+
+
 def pg_server():
     global _pg_srv
     with _lock:
         if _pg_srv is None:
+            import pgserver
             _pg_srv = pgserver.get_server(os.getenv("PG_DATA", str(Path.home() / "advisory-stack" / "pgdata")),
                                           cleanup_mode=None)
         return _pg_srv
 
 
 def pg_admin():
-    c = psycopg2.connect(pg_server().get_uri())
+    params = _external_pg_params()
+    if params is not None:
+        admin_params = dict(params)
+        admin_params["dbname"] = os.getenv("PG_ADMIN_DB", "postgres")
+        c = psycopg2.connect(**admin_params)
+    else:
+        c = psycopg2.connect(pg_server().get_uri())
     c.autocommit = True
     return c
 
 
 def pg_conn():
+    params = _external_pg_params()
+    if params is not None:
+        conn_params = dict(params)
+        conn_params["dbname"] = PG_DB
+        return psycopg2.connect(**conn_params)
     return psycopg2.connect(pg_server().get_uri(database=PG_DB))
 
 
@@ -86,6 +115,18 @@ def init_storage():
     pg, ch = pg_conn(), ch_conn()
     jobs.ensure_schemas(pg, ch)
     pg.close()
+    try:
+        optimized.init_schema_optimizations(ch)
+    except Exception:
+        pass
+
+
+load_runner.configure(
+    base_url=f"http://{HOST}:{PORT}",
+    pg_conn=pg_conn,
+    ch_conn=ch_conn,
+    s3_conn=jobs.connect_s3,
+)
 
 
 # ---------- данные ----------
@@ -221,6 +262,11 @@ def seed_job(job, live, with_day):
                 log(f"{when:%H:%M:%S}  {what} → {res}")
         from analytics_firm.demo_fill import fill_demo
         fill_demo(pg, ch, s3, log, with_day)
+        try:
+            optimized.invalidate_caches()
+            optimized.init_schema_optimizations(ch)
+        except Exception:
+            pass
         job["status"] = "done"
         log("Готово")
     except Exception as e:
@@ -239,6 +285,10 @@ def reset_job(job):
             for o in s3.list_objects(RAW_BUCKET, recursive=True):
                 s3.remove_object(RAW_BUCKET, o.object_name)
         init_storage()
+        try:
+            optimized.invalidate_caches()
+        except Exception:
+            pass
         job["status"] = "done"
         log("Базы очищены")
     except Exception as e:
@@ -319,22 +369,42 @@ def run_view(run):
 
 # ---------- HTTP ----------
 
+def _parse_engine(q):
+    eng = (q.get("engine") or "baseline").strip().lower()
+    if eng not in ("baseline", "optimized"):
+        raise ValueError(f"неподдерживаемый engine '{eng}': допустимы 'baseline' или 'optimized'")
+    return eng
+
+
+class _Server(ThreadingHTTPServer):
+    daemon_threads = True
+    request_queue_size = 128
+    allow_reuse_address = True
+
+
 class Handler(BaseHTTPRequestHandler):
+    protocol_version = "HTTP/1.1"
+    timeout = 15
+
     def log_message(self, *a):
         pass
 
     def send(self, code, body, ctype="application/json; charset=utf-8"):
         data = body if isinstance(body, bytes) else json.dumps(body, ensure_ascii=False, default=_json).encode("utf-8")
-        self.send_response(code)
-        self.send_header("Content-Type", ctype)
-        self.send_header("Content-Length", str(len(data)))
-        self.send_header("Cache-Control", "no-store")
-        self.end_headers()
-        self.wfile.write(data)
+        try:
+            self.send_response(code)
+            self.send_header("Content-Type", ctype)
+            self.send_header("Content-Length", str(len(data)))
+            self.send_header("Cache-Control", "no-store")
+            self.end_headers()
+            self.wfile.write(data)
+        except (BrokenPipeError, ConnectionResetError, ConnectionAbortedError):
+            self.close_connection = True
 
     def body(self):
         n = int(self.headers.get("Content-Length") or 0)
         if n > 1_500_000:
+            self.close_connection = True
             raise ValueError("слишком большой запрос")
         return json.loads(self.rfile.read(n) or b"{}")
 
@@ -355,20 +425,46 @@ class Handler(BaseHTTPRequestHandler):
             if u.path == "/api/status":
                 return self.send(200, status())
             if u.path == "/api/tables":
+                eng = _parse_engine(q)
+                if eng == "optimized":
+                    return self.send(200, optimized.tables_summary_optimized())
                 return self.send(200, list_tables())
             if u.path == "/api/table":
                 return self.send(200, table_data(q["db"], q["name"], int(q.get("limit", 30)), int(q.get("offset", 0))))
             if u.path == "/api/market/sessions":
+                eng = _parse_engine(q)
                 ticker = int(q["ticker_id"]) if q.get("ticker_id") else None
+                if eng == "optimized":
+                    return self.send(200, optimized.market_sessions_optimized(ticker))
                 return self.send(200, market_analysis.market_sessions(ch_conn(), ticker))
             if u.path == "/api/market/twins":
+                eng = _parse_engine(q)
+                tid, sid = int(q["ticker_id"]), int(q["session_id"])
+                end = q.get("end")
+                length = int(q.get("length", 20))
+                limit = int(q.get("limit", market_analysis.MAX_MATCHES))
+                mode = q.get("mode", "self")
+                confidence = float(q.get("confidence", "0.95"))
+                if eng == "optimized":
+                    return self.send(200, optimized.find_twins_optimized(
+                        tid, sid, end, length, limit, mode=mode, confidence=confidence))
                 return self.send(200, market_analysis.find_twins(
-                    ch_conn(), int(q["ticker_id"]), int(q["session_id"]), q.get("end"),
-                    int(q.get("length", 20)), int(q.get("limit", 5))))
+                    ch_conn(), tid, sid, end, length, limit, mode=mode, confidence=confidence))
             if u.path == "/api/market/butterfly":
-                return self.send(200, market_analysis.butterfly_effect(
-                    ch_conn(), int(q["ticker_id"]), int(q["session_id"]), q.get("start"), q.get("end"),
-                    float(q.get("top_percent", 1))))
+                eng = _parse_engine(q)
+                tid, sid = int(q["ticker_id"]), int(q["session_id"])
+                start, end = q.get("start"), q.get("end")
+                top_pct = float(q.get("top_percent", 1))
+                if eng == "optimized":
+                    return self.send(200, optimized.butterfly_effect_optimized(tid, sid, start, end, top_pct))
+                return self.send(200, market_analysis.butterfly_effect(ch_conn(), tid, sid, start, end, top_pct))
+            if u.path == "/api/loadtest/state":
+                return self.send(200, load_runner.get_state())
+            if u.path.startswith("/api/loadtest/job/"):
+                parts = u.path.strip("/").split("/")
+                if len(parts) == 4 and parts[0] == "api" and parts[1] == "loadtest" and parts[2] == "job":
+                    return self.send(200, load_runner.get_job(parts[3]))
+                return self.send(404, {"error": "not found"})
             if u.path == "/api/minio":
                 return self.send(200, minio_list())
             if u.path == "/api/minio/object":
@@ -391,6 +487,22 @@ class Handler(BaseHTTPRequestHandler):
         u = urlparse(self.path)
         try:
             b = self.body()
+            if u.path == "/api/loadtest/run":
+                if not isinstance(b, dict):
+                    raise ValueError("ожидается JSON-объект")
+                jid = load_runner.start_loadtest(
+                    engine=b.get("engine", "baseline"),
+                    scenarios=b.get("scenarios"),
+                    preset=b.get("preset", "quick"),
+                )
+                return self.send(200, {"id": jid})
+            if u.path.startswith("/api/loadtest/job/") and u.path.endswith("/stop"):
+                parts = u.path.strip("/").split("/")
+                if len(parts) == 5 and parts[0] == "api" and parts[1] == "loadtest" and parts[2] == "job" and parts[4] == "stop":
+                    return self.send(200, load_runner.stop_job(parts[3]))
+                return self.send(404, {"error": "not found"})
+            if u.path == "/api/loadtest/clear":
+                return self.send(200, load_runner.clear_sandbox_safe())
             if u.path == "/api/run":
                 if b.get("tests"):
                     ids = {t["id"] for t in db_tests()}
@@ -398,37 +510,53 @@ class Handler(BaseHTTPRequestHandler):
                 else:
                     targets = ["tests/test_db_complex.py"]
                 return self.send(200, {"id": start_run(targets)})
-            if u.path.endswith("/stop"):
+            if u.path.startswith("/api/run/") and u.path.endswith("/stop"):
                 RUNS[u.path.split("/")[3]]["proc"].terminate()
                 return self.send(200, {"ok": True})
             if u.path == "/api/ingest":
                 # тело запроса — сам JSON: список записей или таблица trades в формате ISS Мосбиржи
                 q = {k: v[0] for k, v in parse_qs(u.query).items()}
+                eng = _parse_engine(q)
+                dry = q.get("dry") == "1"
+                candles = q.get("candles") == "1"
+                compact = q.get("compact") == "1"
+                if eng == "optimized":
+                    return self.send(200, optimized.ingest_optimized(b, dry=dry, candles=candles, compact=compact))
                 ch = ch_conn()
-                if q.get("dry") == "1":
+                if dry:
                     return self.send(200, sandbox.check(ch, b))
                 pg = pg_conn()
                 try:
-                    return self.send(200, sandbox.send(ch, pg, jobs.connect_s3(), b, q.get("candles") == "1"))
+                    return self.send(200, sandbox.send(ch, pg, jobs.connect_s3(), b, candles))
                 finally:
                     pg.close()
             if u.path == "/api/ingest/session":
                 q = {k: v[0] for k, v in parse_qs(u.query).items()}
-                return self.send(200, sandbox.set_session(ch_conn(), "closed" if q.get("status") == "closed" else "open"))
+                out = sandbox.set_session(ch_conn(), "closed" if q.get("status") == "closed" else "open")
+                optimized.invalidate_caches()
+                return self.send(200, out)
             if u.path == "/api/ingest/reset":
-                return self.send(200, sandbox.reset(ch_conn()))
+                out = sandbox.reset(ch_conn())
+                optimized.invalidate_caches()
+                return self.send(200, out)
             if u.path == "/api/seed":
                 return self.send(200, {"id": start_job(seed_job, bool(b.get("live")), bool(b.get("day", True)))})
             if u.path == "/api/reset":
                 return self.send(200, {"id": start_job(reset_job)})
             self.send(404, {"error": "not found"})
+        except load_runner.LoadTestConflictError as e:
+            self.send(409, {"error": str(e), "active_job_id": e.active_job_id})
+        except ValueError as e:
+            self.send(400, {"error": str(e)})
+        except KeyError as e:
+            self.send(404, {"error": f"не найдено: {e}"})
         except Exception as e:
             self.send(500, {"error": str(e)})
 
 
 def main():
     init_storage()
-    srv = ThreadingHTTPServer((HOST, PORT), Handler)
+    srv = _Server((HOST, PORT), Handler)
     print(f"Сервис: http://{HOST}:{PORT}  (Ctrl+C — остановить)", flush=True)
     srv.serve_forever()
 

@@ -1,0 +1,905 @@
+{
+  "last_baseline": {
+    "engine": "baseline",
+    "preset": "quick",
+    "started_at": "2026-12-24T15:20:55.143212+00:00",
+    "finished_at": "2026-12-24T15:21:45.401248+00:00",
+    "elapsed_s": 50.26,
+    "measure_duration_s": 42.21,
+    "total_requests": 264,
+    "total_trades_processed": 27150,
+    "total_errors": 0,
+    "total_skipped_batch": 0,
+    "overall_rps": 6.25,
+    "max_p95_ms": 3394.91,
+    "max_pg_peak_conn": 16,
+    "scenarios": {
+      "ingest_volume": {
+        "id": "ingest_volume",
+        "title": "Поток сделок с биржи",
+        "requests": 15,
+        "ok": 15,
+        "errors": 0,
+        "skipped_batch": 0,
+        "trades_submitted": 4500,
+        "trades_accepted": 3825,
+        "duration_s": 5.003,
+        "rps": 3.0,
+        "trades_per_sec": 899.5,
+        "latency_ms": {
+          "min": 294.68,
+          "avg": 326.19,
+          "p50": 310.85,
+          "p90": 375.09,
+          "p95": 396.34,
+          "p99": 396.69,
+          "max": 396.78
+        },
+        "pg_peak_conn": 1,
+        "ch_queries_per_req": 30.2,
+        "extra": {
+          "batches": 15,
+          "batch_size": 300,
+          "candles": true,
+          "duplicates": 450,
+          "rejected": 225,
+          "ch_total_queries": 453,
+          "ch_total_ms": 1412.0,
+          "agg_ohlcv_1m_parts": 1,
+          "agg_ohlcv_1m_physical_rows": 530,
+          "agg_ohlcv_1m_final_rows": 530
+        }
+      },
+      "analytics_summary": {
+        "id": "analytics_summary",
+        "title": "Аналитика и сводки (OLAP)",
+        "requests": 48,
+        "ok": 48,
+        "errors": 0,
+        "skipped_batch": 0,
+        "trades_submitted": 0,
+        "trades_accepted": 0,
+        "duration_s": 2.893,
+        "rps": 16.59,
+        "trades_per_sec": 0.0,
+        "latency_ms": {
+          "min": 64.35,
+          "avg": 229.96,
+          "p50": 156.56,
+          "p90": 445.63,
+          "p95": 496.83,
+          "p99": 531.16,
+          "max": 547.8
+        },
+        "pg_peak_conn": 1,
+        "ch_queries_per_req": 14.04,
+        "extra": {
+          "preload_trades": 12000,
+          "threads": 4,
+          "ch_total_queries": 674,
+          "ch_total_ms": 1405.0
+        },
+        "breakdown": {
+          "butterfly": {
+            "requests": 16,
+            "ok": 16,
+            "errors": 0,
+            "rps": 5.53,
+            "latency_ms": {
+              "min": 128.87,
+              "avg": 155.22,
+              "p50": 154.01,
+              "p90": 172.23,
+              "p95": 184.81,
+              "p99": 213.42,
+              "max": 220.57
+            }
+          },
+          "sessions": {
+            "requests": 16,
+            "ok": 16,
+            "errors": 0,
+            "rps": 5.53,
+            "latency_ms": {
+              "min": 64.35,
+              "avg": 115.92,
+              "p50": 119.98,
+              "p90": 136.58,
+              "p95": 147.65,
+              "p99": 171.43,
+              "max": 177.38
+            }
+          },
+          "tables": {
+            "requests": 16,
+            "ok": 16,
+            "errors": 0,
+            "rps": 5.53,
+            "latency_ms": {
+              "min": 235.18,
+              "avg": 418.73,
+              "p50": 423.26,
+              "p90": 510.76,
+              "p95": 521.24,
+              "p99": 542.49,
+              "max": 547.8
+            }
+          }
+        }
+      },
+      "twins_storm": {
+        "id": "twins_storm",
+        "title": "Шквал запросов к «Двойникам»",
+        "requests": 24,
+        "ok": 24,
+        "errors": 0,
+        "skipped_batch": 0,
+        "trades_submitted": 0,
+        "trades_accepted": 0,
+        "duration_s": 8.224,
+        "rps": 2.92,
+        "trades_per_sec": 0.0,
+        "latency_ms": {
+          "min": 473.81,
+          "avg": 1881.39,
+          "p50": 1933.68,
+          "p90": 2819.25,
+          "p95": 3048.93,
+          "p99": 3208.14,
+          "max": 3251.92
+        },
+        "pg_peak_conn": 0,
+        "ch_queries_per_req": 7.5,
+        "extra": {
+          "threads": 6,
+          "unique_queries": 24,
+          "tickers": [
+            "GAZP",
+            "GMKN",
+            "LKOH",
+            "ROSN",
+            "SBER"
+          ],
+          "by_mode": {
+            "twins": {
+              "requests": 8,
+              "ok": 8,
+              "errors": 0,
+              "rps": 0.97,
+              "latency_ms": {
+                "min": 1699.18,
+                "avg": 2247.41,
+                "p50": 2077.53,
+                "p90": 3002.52,
+                "p95": 3032.06,
+                "p99": 3055.68,
+                "max": 3061.59
+              }
+            },
+            "self": {
+              "requests": 8,
+              "ok": 8,
+              "errors": 0,
+              "rps": 0.97,
+              "latency_ms": {
+                "min": 473.81,
+                "avg": 1177.76,
+                "p50": 1176.14,
+                "p90": 1689.89,
+                "p95": 1793.25,
+                "p99": 1875.94,
+                "max": 1896.61
+              }
+            },
+            "all": {
+              "requests": 8,
+              "ok": 8,
+              "errors": 0,
+              "rps": 0.97,
+              "latency_ms": {
+                "min": 1737.68,
+                "avg": 2219.01,
+                "p50": 2098.78,
+                "p90": 2624.46,
+                "p95": 2938.19,
+                "p99": 3189.17,
+                "max": 3251.92
+              }
+            }
+          },
+          "ch_total_queries": 180,
+          "ch_total_ms": 619.0
+        }
+      },
+      "mixed_realtime": {
+        "id": "mixed_realtime",
+        "title": "Смешанная нагрузка (OLTP + OLAP)",
+        "requests": 38,
+        "ok": 38,
+        "errors": 0,
+        "skipped_batch": 0,
+        "trades_submitted": 1800,
+        "trades_accepted": 1625,
+        "duration_s": 8.629,
+        "rps": 4.4,
+        "trades_per_sec": 208.6,
+        "latency_ms": {
+          "min": 266.64,
+          "avg": 1311.62,
+          "p50": 879.24,
+          "p90": 2750.94,
+          "p95": 3394.91,
+          "p99": 3639.36,
+          "max": 3673.93
+        },
+        "pg_peak_conn": 3,
+        "ch_queries_per_req": 11.11,
+        "extra": {
+          "preload_trades": 12000,
+          "writers": 3,
+          "readers": 3,
+          "batch_size": 200,
+          "ch_total_queries": 422,
+          "ch_total_ms": 10034.0
+        },
+        "breakdown": {
+          "ingest": {
+            "requests": 9,
+            "ok": 9,
+            "errors": 0,
+            "rps": 1.04,
+            "latency_ms": {
+              "min": 2030.0,
+              "avg": 2833.28,
+              "p50": 2732.54,
+              "p90": 3599.19,
+              "p95": 3636.56,
+              "p99": 3666.45,
+              "max": 3673.93
+            },
+            "skipped_batch": 0,
+            "trades_submitted": 1800,
+            "trades_accepted": 1625,
+            "trades_per_sec": 208.6
+          },
+          "butterfly": {
+            "requests": 10,
+            "ok": 10,
+            "errors": 0,
+            "rps": 1.16,
+            "latency_ms": {
+              "min": 336.61,
+              "avg": 810.98,
+              "p50": 841.6,
+              "p90": 1053.5,
+              "p95": 1168.56,
+              "p99": 1260.6,
+              "max": 1283.61
+            }
+          },
+          "twins": {
+            "requests": 7,
+            "ok": 7,
+            "errors": 0,
+            "rps": 0.81,
+            "latency_ms": {
+              "min": 597.61,
+              "avg": 1145.36,
+              "p50": 1191.96,
+              "p90": 1527.43,
+              "p95": 1605.23,
+              "p99": 1667.48,
+              "max": 1683.04
+            }
+          },
+          "sessions": {
+            "requests": 12,
+            "ok": 12,
+            "errors": 0,
+            "rps": 1.39,
+            "latency_ms": {
+              "min": 266.64,
+              "avg": 684.55,
+              "p50": 695.06,
+              "p90": 903.31,
+              "p95": 1029.32,
+              "p99": 1140.68,
+              "max": 1168.52
+            }
+          }
+        }
+      },
+      "concurrency_stress": {
+        "id": "concurrency_stress",
+        "title": "Стресс конкурентности (Step-Up)",
+        "requests": 139,
+        "ok": 139,
+        "errors": 0,
+        "skipped_batch": 0,
+        "trades_submitted": 20850,
+        "trades_accepted": 18662,
+        "duration_s": 17.462,
+        "rps": 7.96,
+        "trades_per_sec": 1194.0,
+        "latency_ms": {
+          "min": 369.29,
+          "avg": 901.89,
+          "p50": 742.29,
+          "p90": 1495.78,
+          "p95": 1600.59,
+          "p99": 1659.7,
+          "max": 1709.24
+        },
+        "pg_peak_conn": 16,
+        "ch_queries_per_req": 26.99,
+        "extra": {
+          "levels": [
+            1,
+            4,
+            8,
+            16
+          ],
+          "batch_size": 150,
+          "step_duration_s": 4.0,
+          "peak_ok_rps": 10.8,
+          "peak_ok_rps_at_c": 8,
+          "ch_total_queries": 3751
+        },
+        "steps": [
+          {
+            "concurrency": 1,
+            "duration_s": 4.171,
+            "requests": 7,
+            "ok": 7,
+            "errors": 0,
+            "skipped_batch": 0,
+            "skipped_batch_pct": 0.0,
+            "trades_submitted": 1050,
+            "trades_accepted": 938,
+            "rps": 1.68,
+            "ok_rps": 1.68,
+            "trades_per_sec": 251.7,
+            "latency_ms": {
+              "min": 375.11,
+              "avg": 591.08,
+              "p50": 547.57,
+              "p90": 784.09,
+              "p95": 878.41,
+              "p99": 953.87,
+              "max": 972.74
+            },
+            "pg_peak_conn": 1,
+            "ch_queries_per_req": 32.14
+          },
+          {
+            "concurrency": 4,
+            "duration_s": 4.38,
+            "requests": 36,
+            "ok": 36,
+            "errors": 0,
+            "skipped_batch": 0,
+            "skipped_batch_pct": 0.0,
+            "trades_submitted": 5400,
+            "trades_accepted": 4832,
+            "rps": 8.22,
+            "ok_rps": 8.22,
+            "trades_per_sec": 1232.9,
+            "latency_ms": {
+              "min": 369.29,
+              "avg": 476.97,
+              "p50": 452.11,
+              "p90": 635.41,
+              "p95": 727.38,
+              "p99": 746.14,
+              "max": 748.22
+            },
+            "pg_peak_conn": 4,
+            "ch_queries_per_req": 26.25
+          },
+          {
+            "concurrency": 8,
+            "duration_s": 4.446,
+            "requests": 48,
+            "ok": 48,
+            "errors": 0,
+            "skipped_batch": 0,
+            "skipped_batch_pct": 0.0,
+            "trades_submitted": 7200,
+            "trades_accepted": 6444,
+            "rps": 10.8,
+            "ok_rps": 10.8,
+            "trades_per_sec": 1619.3,
+            "latency_ms": {
+              "min": 629.46,
+              "avg": 730.73,
+              "p50": 726.21,
+              "p90": 780.02,
+              "p95": 793.75,
+              "p99": 803.89,
+              "max": 806.86
+            },
+            "pg_peak_conn": 8,
+            "ch_queries_per_req": 26.81
+          },
+          {
+            "concurrency": 16,
+            "duration_s": 4.464,
+            "requests": 48,
+            "ok": 48,
+            "errors": 0,
+            "skipped_batch": 0,
+            "skipped_batch_pct": 0.0,
+            "trades_submitted": 7200,
+            "trades_accepted": 6448,
+            "rps": 10.75,
+            "ok_rps": 10.75,
+            "trades_per_sec": 1612.9,
+            "latency_ms": {
+              "min": 1171.43,
+              "avg": 1437.05,
+              "p50": 1428.43,
+              "p90": 1623.24,
+              "p95": 1657.92,
+              "p99": 1686.43,
+              "max": 1709.24
+            },
+            "pg_peak_conn": 16,
+            "ch_queries_per_req": 26.96
+          }
+        ]
+      }
+    }
+  },
+  "last_optimized": {
+    "engine": "optimized",
+    "preset": "quick",
+    "started_at": "2026-12-24T15:21:46.063785+00:00",
+    "finished_at": "2026-12-24T15:22:21.836964+00:00",
+    "elapsed_s": 35.77,
+    "measure_duration_s": 28.05,
+    "total_requests": 1045,
+    "total_trades_processed": 100650,
+    "total_errors": 0,
+    "total_skipped_batch": 0,
+    "overall_rps": 37.26,
+    "max_p95_ms": 1088.32,
+    "max_pg_peak_conn": 6,
+    "scenarios": {
+      "ingest_volume": {
+        "id": "ingest_volume",
+        "title": "Поток сделок с биржи",
+        "requests": 15,
+        "ok": 15,
+        "errors": 0,
+        "skipped_batch": 0,
+        "trades_submitted": 4500,
+        "trades_accepted": 3825,
+        "duration_s": 1.526,
+        "rps": 9.83,
+        "trades_per_sec": 2949.2,
+        "latency_ms": {
+          "min": 77.29,
+          "avg": 94.46,
+          "p50": 83.45,
+          "p90": 101.04,
+          "p95": 134.43,
+          "p99": 196.3,
+          "max": 211.76
+        },
+        "pg_peak_conn": 2,
+        "ch_queries_per_req": 11.13,
+        "extra": {
+          "batches": 15,
+          "batch_size": 300,
+          "candles": true,
+          "duplicates": 450,
+          "rejected": 225,
+          "ch_total_queries": 167,
+          "ch_total_ms": 436.0,
+          "agg_ohlcv_1m_parts": 1,
+          "agg_ohlcv_1m_physical_rows": 530,
+          "agg_ohlcv_1m_final_rows": 530
+        }
+      },
+      "analytics_summary": {
+        "id": "analytics_summary",
+        "title": "Аналитика и сводки (OLAP)",
+        "requests": 48,
+        "ok": 48,
+        "errors": 0,
+        "skipped_batch": 0,
+        "trades_submitted": 0,
+        "trades_accepted": 0,
+        "duration_s": 0.785,
+        "rps": 61.18,
+        "trades_per_sec": 0.0,
+        "latency_ms": {
+          "min": 23.59,
+          "avg": 61.7,
+          "p50": 52.13,
+          "p90": 107.9,
+          "p95": 113.19,
+          "p99": 127.19,
+          "max": 132.97
+        },
+        "pg_peak_conn": 2,
+        "ch_queries_per_req": 2.21,
+        "extra": {
+          "preload_trades": 12000,
+          "threads": 4,
+          "ch_total_queries": 106,
+          "ch_total_ms": 1046.0
+        },
+        "breakdown": {
+          "butterfly": {
+            "requests": 16,
+            "ok": 16,
+            "errors": 0,
+            "rps": 20.39,
+            "latency_ms": {
+              "min": 47.47,
+              "avg": 82.71,
+              "p50": 75.02,
+              "p90": 111.19,
+              "p95": 117.38,
+              "p99": 129.86,
+              "max": 132.97
+            }
+          },
+          "sessions": {
+            "requests": 16,
+            "ok": 16,
+            "errors": 0,
+            "rps": 20.39,
+            "latency_ms": {
+              "min": 23.59,
+              "avg": 47.5,
+              "p50": 37.95,
+              "p90": 74.54,
+              "p95": 88.14,
+              "p99": 96.69,
+              "max": 98.83
+            }
+          },
+          "tables": {
+            "requests": 16,
+            "ok": 16,
+            "errors": 0,
+            "rps": 20.39,
+            "latency_ms": {
+              "min": 32.52,
+              "avg": 54.88,
+              "p50": 40.94,
+              "p90": 104.92,
+              "p95": 115.47,
+              "p99": 119.63,
+              "max": 120.68
+            }
+          }
+        }
+      },
+      "twins_storm": {
+        "id": "twins_storm",
+        "title": "Шквал запросов к «Двойникам»",
+        "requests": 24,
+        "ok": 24,
+        "errors": 0,
+        "skipped_batch": 0,
+        "trades_submitted": 0,
+        "trades_accepted": 0,
+        "duration_s": 1.399,
+        "rps": 17.16,
+        "trades_per_sec": 0.0,
+        "latency_ms": {
+          "min": 67.5,
+          "avg": 343.27,
+          "p50": 157.07,
+          "p90": 1043.62,
+          "p95": 1088.32,
+          "p99": 1089.2,
+          "max": 1089.35
+        },
+        "pg_peak_conn": 2,
+        "ch_queries_per_req": 3.17,
+        "extra": {
+          "threads": 6,
+          "unique_queries": 24,
+          "tickers": [
+            "GAZP",
+            "GMKN",
+            "LKOH",
+            "ROSN",
+            "SBER"
+          ],
+          "by_mode": {
+            "twins": {
+              "requests": 8,
+              "ok": 8,
+              "errors": 0,
+              "rps": 5.72,
+              "latency_ms": {
+                "min": 67.5,
+                "avg": 319.08,
+                "p50": 120.01,
+                "p90": 694.78,
+                "p95": 819.54,
+                "p99": 919.36,
+                "max": 944.31
+              }
+            },
+            "self": {
+              "requests": 8,
+              "ok": 8,
+              "errors": 0,
+              "rps": 5.72,
+              "latency_ms": {
+                "min": 68.85,
+                "avg": 332.59,
+                "p50": 157.28,
+                "p90": 696.43,
+                "p95": 892.56,
+                "p99": 1049.47,
+                "max": 1088.7
+              }
+            },
+            "all": {
+              "requests": 8,
+              "ok": 8,
+              "errors": 0,
+              "rps": 5.72,
+              "latency_ms": {
+                "min": 68.62,
+                "avg": 378.16,
+                "p50": 161.24,
+                "p90": 1087.14,
+                "p95": 1088.25,
+                "p99": 1089.13,
+                "max": 1089.35
+              }
+            }
+          },
+          "ch_total_queries": 76,
+          "ch_total_ms": 187.0
+        }
+      },
+      "mixed_realtime": {
+        "id": "mixed_realtime",
+        "title": "Смешанная нагрузка (OLTP + OLAP)",
+        "requests": 437,
+        "ok": 437,
+        "errors": 0,
+        "skipped_batch": 0,
+        "trades_submitted": 18000,
+        "trades_accepted": 16210,
+        "duration_s": 8.093,
+        "rps": 54.0,
+        "trades_per_sec": 2224.2,
+        "latency_ms": {
+          "min": 16.23,
+          "avg": 109.48,
+          "p50": 63.38,
+          "p90": 235.4,
+          "p95": 275.9,
+          "p99": 634.26,
+          "max": 1224.25
+        },
+        "pg_peak_conn": 3,
+        "ch_queries_per_req": 2.9,
+        "extra": {
+          "preload_trades": 12000,
+          "writers": 3,
+          "readers": 3,
+          "batch_size": 200,
+          "ch_total_queries": 1268,
+          "ch_total_ms": 7282.0
+        },
+        "breakdown": {
+          "ingest": {
+            "requests": 90,
+            "ok": 90,
+            "errors": 0,
+            "rps": 11.12,
+            "latency_ms": {
+              "min": 163.17,
+              "avg": 263.64,
+              "p50": 227.81,
+              "p90": 308.92,
+              "p95": 523.81,
+              "p99": 833.89,
+              "max": 1224.25
+            },
+            "skipped_batch": 0,
+            "trades_submitted": 18000,
+            "trades_accepted": 16210,
+            "trades_per_sec": 2224.2
+          },
+          "butterfly": {
+            "requests": 66,
+            "ok": 66,
+            "errors": 0,
+            "rps": 8.16,
+            "latency_ms": {
+              "min": 55.69,
+              "avg": 122.14,
+              "p50": 104.06,
+              "p90": 168.87,
+              "p95": 188.53,
+              "p99": 413.96,
+              "max": 449.97
+            }
+          },
+          "twins": {
+            "requests": 165,
+            "ok": 165,
+            "errors": 0,
+            "rps": 20.39,
+            "latency_ms": {
+              "min": 16.23,
+              "avg": 48.57,
+              "p50": 38.12,
+              "p90": 62.27,
+              "p95": 76.83,
+              "p99": 353.51,
+              "max": 602.04
+            }
+          },
+          "sessions": {
+            "requests": 116,
+            "ok": 116,
+            "errors": 0,
+            "rps": 14.33,
+            "latency_ms": {
+              "min": 25.93,
+              "avg": 69.3,
+              "p50": 58.94,
+              "p90": 102.74,
+              "p95": 127.97,
+              "p99": 252.12,
+              "max": 367.06
+            }
+          }
+        }
+      },
+      "concurrency_stress": {
+        "id": "concurrency_stress",
+        "title": "Стресс конкурентности (Step-Up)",
+        "requests": 521,
+        "ok": 521,
+        "errors": 0,
+        "skipped_batch": 0,
+        "trades_submitted": 78150,
+        "trades_accepted": 69930,
+        "duration_s": 16.246,
+        "rps": 32.07,
+        "trades_per_sec": 4810.4,
+        "latency_ms": {
+          "min": 43.07,
+          "avg": 221.59,
+          "p50": 157.56,
+          "p90": 487.46,
+          "p95": 541.9,
+          "p99": 615.26,
+          "max": 683.77
+        },
+        "pg_peak_conn": 6,
+        "ch_queries_per_req": 7.49,
+        "extra": {
+          "levels": [
+            1,
+            4,
+            8,
+            16
+          ],
+          "batch_size": 150,
+          "step_duration_s": 4.0,
+          "peak_ok_rps": 39.77,
+          "peak_ok_rps_at_c": 4,
+          "ch_total_queries": 3901
+        },
+        "steps": [
+          {
+            "concurrency": 1,
+            "duration_s": 4.022,
+            "requests": 63,
+            "ok": 63,
+            "errors": 0,
+            "skipped_batch": 0,
+            "skipped_batch_pct": 0.0,
+            "trades_submitted": 9450,
+            "trades_accepted": 8442,
+            "rps": 15.66,
+            "ok_rps": 15.66,
+            "trades_per_sec": 2349.3,
+            "latency_ms": {
+              "min": 43.07,
+              "avg": 61.42,
+              "p50": 58.8,
+              "p90": 75.61,
+              "p95": 81.39,
+              "p99": 94.8,
+              "max": 110.31
+            },
+            "pg_peak_conn": 2,
+            "ch_queries_per_req": 7.71
+          },
+          {
+            "concurrency": 4,
+            "duration_s": 4.048,
+            "requests": 161,
+            "ok": 161,
+            "errors": 0,
+            "skipped_batch": 0,
+            "skipped_batch_pct": 0.0,
+            "trades_submitted": 24150,
+            "trades_accepted": 21586,
+            "rps": 39.77,
+            "ok_rps": 39.77,
+            "trades_per_sec": 5965.8,
+            "latency_ms": {
+              "min": 61.78,
+              "avg": 97.3,
+              "p50": 93.52,
+              "p90": 118.05,
+              "p95": 130.66,
+              "p99": 149.57,
+              "max": 166.08
+            },
+            "pg_peak_conn": 2,
+            "ch_queries_per_req": 7.35
+          },
+          {
+            "concurrency": 8,
+            "duration_s": 4.054,
+            "requests": 157,
+            "ok": 157,
+            "errors": 0,
+            "skipped_batch": 0,
+            "skipped_batch_pct": 0.0,
+            "trades_submitted": 23550,
+            "trades_accepted": 21066,
+            "rps": 38.73,
+            "ok_rps": 38.73,
+            "trades_per_sec": 5808.9,
+            "latency_ms": {
+              "min": 85.87,
+              "avg": 201.38,
+              "p50": 190.52,
+              "p90": 267.4,
+              "p95": 297.33,
+              "p99": 442.8,
+              "max": 449.67
+            },
+            "pg_peak_conn": 4,
+            "ch_queries_per_req": 7.45
+          },
+          {
+            "concurrency": 16,
+            "duration_s": 4.121,
+            "requests": 140,
+            "ok": 140,
+            "errors": 0,
+            "skipped_batch": 0,
+            "skipped_batch_pct": 0.0,
+            "trades_submitted": 21000,
+            "trades_accepted": 18836,
+            "rps": 33.97,
+            "ok_rps": 33.97,
+            "trades_per_sec": 5095.6,
+            "latency_ms": {
+              "min": 181.58,
+              "avg": 459.27,
+              "p50": 467.49,
+              "p90": 573.43,
+              "p95": 602.35,
+              "p99": 653.5,
+              "max": 683.77
+            },
+            "pg_peak_conn": 6,
+            "ch_queries_per_req": 7.58
+          }
+        ]
+      }
+    }
+  },
+  "updated_at": "2026-12-24T15:22:21.837490+00:00"
+}

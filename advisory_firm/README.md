@@ -1,5 +1,7 @@
 # Инвестиционное консультирование на данных Мосбиржи
 
+> Для быстрого локального запуска в Docker на Windows / Linux / macOS см. корневой [`../README.md`](../README.md).
+
 Учебный прототип фирмы-аналитика. Фирма берёт рыночные данные Московской биржи, считает показатели
 (доходность, волатильность, просадка), готовит рекомендации по акциям с учётом риск-профиля клиента
 и публикует их только после проверки вторым человеком. Это не биржа и не торговая система.
@@ -15,13 +17,17 @@ Kafka не используется: консультанту нужны дне�
 | `slides/build_deck.js` | скрипт сборки презентации (`npm install pptxgenjs && node build_deck.js`) |
 | `schema_pg.sql`, `schema_advisory.sql` | PostgreSQL: справочники, участники, клиенты, журнал рекомендаций |
 | `schema.sql` | ClickHouse: бары, сделки, котировки, свечи, журналы |
-| `analytics_firm/` | код: контракт данных, загрузка, обезличивание, показатели, рекомендации, задачи |
+| `analytics_firm/` | код: контракт данных, загрузка, обезличивание, показатели, рекомендации, задачи, поиск двойников (`market_analysis.py`), точный t-ДИ Стьюдента (`stats_ci.py`), оптимизированный движок (`optimized.py`) и мультитикерные демо-данные (`demo_fill.py`) |
 | `dags/advisory_pipeline.py` | DAG Airflow: `init → fetch → load → check → recommend`, по будням в 19:00 |
 | `tests/test_db_complex.py` | 15 тестов на сложные задачи БД (PostgreSQL, ClickHouse, сверка между ними) |
+| `tests/test_stats_ci.py`, `tests/test_market_analysis.py`, `tests/test_optimized.py` | тесты статистики t-ДИ (57), двойников/VWAP (12) и 1-в-1 эквивалентности оптимизированного движка (12) |
 | `tests/fixtures/moex` | реальные данные Мосбиржи для тестов |
-| `deploy/` | скрипты установки и запуска |
+| `docker-compose.yml`, `.env.local.example` | локальный Docker-стек (ClickHouse `:8124`, PostgreSQL `:5433`, MinIO `:39010`/`:39011`) на named volumes |
+| `deploy/` | скрипты установки и запуска, включая `deploy/local_win.ps1` для Windows PowerShell |
 | Swagger | `http://10.50.16.246/docs` (на контейнере) или `/docs` у локального сервиса; спецификация `/openapi.json`, код `service/openapi.py` |
-| `service/` | сервис просмотра: таблицы PostgreSQL, ClickHouse, MinIO, поиск рыночных двойников, эффект бабочки и VWAP, запуск тестов (`bash deploy/service.sh`, http://127.0.0.1:8765) |
+| `service/` | веб-сервис (`http://127.0.0.1:8765`, 7 вкладок в `service/index.html`): **Данные**, **Двойники** (3 режима + ДИ Стьюдента), **Эффект бабочки** (VWAP), **Тесты**, **Загрузка**, **Нагрузка** (baseline), **Оптимизация** (8 исправлений + живое сравнение До/После через `service/load_runner.py`) |
+| `loadtest/` | CLI-нагрузчик (`run_loadtest.py`, `generator.py`, `metrics.py`), генератор отчётов (`render_report.py`), эталонный лог (`sample_trades.jsonl`), `results_baseline.json` и автономный HTML-отчёт `report.html` |
+| `docs/LOAD_TEST_REPORT.md` | подробный отчёт по baseline нагрузочному тестированию, 10 узким местам и плану оптимизаций |
 | `demo/run_demo.py` | демонстрация: данные в БД, открытие/закрытие биржи, тесты, результаты → `demo/report.html` |
 | `docs/block_scheme.png`, `docs/how_it_works.gif` | блок-схема и GIF-анимация процесса (`python docs/make_animation.py`) |
 | `docs/TESTS.md` | 15 тестов подробно: задача, данные, запрос, ожидаемый результат, что доказывает |
@@ -32,7 +38,25 @@ Kafka не используется: консультанту нужны дне�
 | `docs/DB_STRUCTURE.md` | структура БД и отличия от слайдов |
 | `docs/RECOMMENDATIONS.md` | что не так на исходных слайдах и что лучше |
 
-## Как развернуть
+## Быстрый старт через Docker (Windows / Linux / macOS)
+
+Из корня репозитория (подробная пошаговая инструкция — в [`../README.md`](../README.md)):
+
+```bash
+docker compose -f advisory_firm/docker-compose.yml up -d
+```
+
+На **Windows (PowerShell)** после создания `.venv` (`py -3.12 -m venv advisory_firm\.venv` и установки `clickhouse-connect psycopg2-binary minio pytest`):
+
+```powershell
+powershell -ExecutionPolicy Bypass -File advisory_firm\deploy\local_win.ps1 -Action restart
+powershell -ExecutionPolicy Bypass -File advisory_firm\deploy\local_win.ps1 -Action seed
+powershell -ExecutionPolicy Bypass -File advisory_firm\deploy\local_win.ps1 -Action test tests/test_db_complex.py tests/test_stats_ci.py tests/test_market_analysis.py tests/test_optimized.py
+```
+
+Веб-интерфейс со всеми 7 вкладками (**Данные**, **Двойники**, **Эффект бабочки**, **Тесты**, **Загрузка**, **Нагрузка**, **Оптимизация**) будет доступен на `http://127.0.0.1:8765`, Swagger — на `http://127.0.0.1:8765/docs`.
+
+## Как развернуть (Linux / WSL / Proxmox без Docker)
 
 Нужны: Linux или Ubuntu WSL, Python 3.12, Go (для сборки MinIO), интернет, свободные порты
 8123 (ClickHouse), 39010 (MinIO), 8080 (веб-интерфейс Airflow). Sudo не требуется.

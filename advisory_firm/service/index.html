@@ -15,7 +15,7 @@ header{padding:14px 20px;display:flex;flex-wrap:wrap;gap:12px;align-items:center
 h1{font:700 20px Cambria,Georgia,serif;margin:0;color:var(--navy);margin-right:auto}
 .chip{display:inline-flex;align-items:center;gap:6px;padding:2px 10px;border-radius:99px;background:var(--soft);font-size:13px}
 .dot{width:9px;height:9px;border-radius:50%;background:var(--muted)}.dot.ok{background:var(--ok)}.dot.bad{background:var(--bad)}
-nav{display:flex;gap:4px;padding:10px 20px 0;border-bottom:1px solid var(--line);background:var(--card)}
+nav{display:flex;flex-wrap:wrap;gap:4px;padding:10px 20px 0;border-bottom:1px solid var(--line);background:var(--card)}
 nav button{border:0;background:none;padding:9px 16px;font:600 15px inherit;color:var(--muted);cursor:pointer;border-bottom:3px solid transparent}
 nav button.on{color:var(--navy);border-color:var(--gold)}
 main{padding:16px 20px 40px;max-width:1500px;margin:0 auto}
@@ -55,7 +55,87 @@ input,select{background:var(--card);color:var(--ink);border:1px solid var(--line
 .metrics{display:grid;grid-template-columns:repeat(auto-fit,minmax(145px,1fr));gap:10px;margin:12px 0}.metric{background:var(--code);border-radius:9px;padding:10px 12px}.metric small{display:block;color:var(--muted)}.metric b{font-size:20px;color:var(--navy)}
 .notice{padding:10px 12px;border-left:3px solid var(--gold);background:var(--soft);margin:10px 0}.match{border-top:1px solid var(--line);padding:14px 0}.match h4{margin:0 0 6px}.chart{width:100%;height:190px;background:var(--code);border-radius:8px}.legend{display:flex;gap:16px;flex-wrap:wrap;font-size:12px;color:var(--muted)}
 .vwapbar{height:30px;background:var(--teal);border-radius:5px;min-width:2px}.vwapbar.alt{background:var(--gold)}.compare{display:grid;grid-template-columns:190px 1fr 130px;gap:8px;align-items:center;margin:8px 0}
-@media(max-width:700px){.compare{grid-template-columns:110px 1fr 90px}.chart{height:150px}}
+.mode-bar{display:flex;flex-wrap:wrap;align-items:center;gap:10px;margin:10px 0 6px}
+.mode-lbl{font-size:12px;color:var(--muted);font-weight:600;text-transform:uppercase;letter-spacing:.05em}
+.seg{display:inline-flex;flex-wrap:wrap;gap:3px;padding:3px;background:var(--soft);border:1px solid var(--line);border-radius:10px}
+.seg button{border:0;background:transparent;color:var(--ink);padding:7px 12px;border-radius:7px;font:600 13.5px inherit;cursor:pointer;transition:background .15s,color .15s}
+.seg button:hover:not(.on){background:var(--code)}
+.seg button.on{background:var(--btn);color:var(--btnink)}
+.verdict{border:1px solid var(--line);border-left:4px solid var(--muted);border-radius:10px;padding:12px 14px;background:var(--code);margin:14px 0}
+.verdict.v-reliable{border-left-color:var(--ok);background:var(--soft);background:color-mix(in srgb,var(--ok) 9%,var(--card))}
+.verdict.v-weak{border-left-color:var(--run);background:var(--soft);background:color-mix(in srgb,var(--run) 10%,var(--card))}
+.verdict.v-insufficient{border-left-color:var(--muted);background:var(--code)}
+.v-head{display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin-bottom:6px}
+.v-badge{display:inline-flex;align-items:center;gap:5px;padding:2px 10px;border-radius:99px;font-size:12px;font-weight:700;letter-spacing:.02em;background:var(--soft);color:var(--muted)}
+.v-reliable .v-badge{background:var(--soft);background:color-mix(in srgb,var(--ok) 18%,var(--card));color:var(--ok)}
+.v-weak .v-badge{background:var(--soft);background:color-mix(in srgb,var(--run) 20%,var(--card));color:var(--run)}
+.v-title{font-size:16px;font-weight:700;color:var(--navy);margin:0}
+.v-desc{margin:4px 0 0;font-size:14px;color:var(--ink)}
+.metric b.txt{font-size:14.5px;line-height:1.3;display:block;margin-top:3px}
+.ci-box{background:var(--code);border:1px solid var(--line);border-radius:10px;padding:12px 12px 10px;margin:14px 0}
+.ci-head{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:baseline;gap:8px;margin-bottom:6px}
+.ci-head h3{margin:0;font-size:15px;color:var(--navy)}
+.ci-chart{width:100%;height:auto;max-height:360px;display:block;overflow:visible}
+.legend{display:flex;gap:14px;flex-wrap:wrap;font-size:12px;color:var(--muted);margin-top:8px;align-items:center}
+.lg-item{display:inline-flex;align-items:center;gap:6px}
+.lg-line{width:18px;height:3px;border-radius:2px;display:inline-block}
+.lg-dash{width:18px;height:0;border-top:2px dashed var(--muted);display:inline-block}
+.lg-band{width:18px;height:10px;border-radius:3px;background:var(--soft);background:color-mix(in srgb,var(--teal) 28%,transparent);border:1px dashed var(--teal);display:inline-block}
+.ci-cell{display:flex;align-items:center;gap:10px}
+.ci-scale{position:relative;width:110px;height:14px;flex:0 0 110px;display:inline-block}
+.ci-track{position:absolute;left:0;right:0;top:5px;height:4px;border-radius:2px;background:var(--soft)}
+.ci-zero{position:absolute;left:50%;top:1px;bottom:1px;width:1.5px;background:var(--muted);opacity:.85}
+.ci-span{position:absolute;top:4px;height:6px;border-radius:3px;background:var(--run)}
+.ci-span.sig-up{background:var(--ok)}.ci-span.sig-dn{background:var(--bad)}
+.ci-dot{position:absolute;top:3px;width:8px;height:8px;margin-left:-4px;border-radius:50%;background:var(--navy);border:1.5px solid var(--card)}
+.pill{display:inline-flex;align-items:center;padding:2px 8px;border-radius:99px;font-size:11.5px;font-weight:700;white-space:nowrap}
+.pill.ok{background:var(--soft);background:color-mix(in srgb,var(--ok) 16%,var(--card));color:var(--ok)}
+.pill.run{background:var(--soft);background:color-mix(in srgb,var(--run) 18%,var(--card));color:var(--run)}
+.pill.mut{background:var(--soft);color:var(--muted)}
+.ticker-pill{display:inline-block;padding:1px 8px;border-radius:6px;background:var(--navy);color:var(--bg);font-size:12px;font-weight:700;letter-spacing:.03em}
+.tag-twin{background:var(--soft);background:color-mix(in srgb,var(--teal) 18%,var(--card));color:var(--teal);font-weight:600}
+.tag-self{background:var(--soft);background:color-mix(in srgb,var(--gold) 18%,var(--card));color:var(--gold);font-weight:600}
+.match-head{display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin:0 0 8px}
+.match-head .m-meta{color:var(--muted);font-size:13px}
+.match-head .m-score{margin-left:auto;font-size:13px;font-weight:600;color:var(--navy);font-variant-numeric:tabular-nums}
+.num{font-variant-numeric:tabular-nums}
+button.b.hero{background:var(--teal);color:#fff}button.b.hero:hover:not(:disabled){filter:brightness(1.06)}
+button.b.sm{padding:4px 10px;font-size:12.5px;border-radius:6px}
+.lt-sc-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:10px;margin:12px 0}
+.lt-sc-card{background:var(--code);border:1px solid var(--line);border-radius:10px;padding:10px 12px;display:flex;flex-direction:column;gap:6px}
+.lt-sc-card.off{opacity:.58}
+.lt-sc-top{display:flex;align-items:flex-start;gap:8px}
+.lt-sc-top label{display:flex;align-items:flex-start;gap:7px;cursor:pointer;font-weight:700;font-size:13.5px;color:var(--navy);line-height:1.3;flex:1}
+.lt-sc-top input[type=checkbox]{margin-top:2px;flex:0 0 auto}
+.lt-sc-desc{font-size:12.5px;color:var(--muted);line-height:1.38;flex:1}
+.lt-sc-foot{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-top:2px}
+.lt-chips{display:flex;flex-wrap:wrap;gap:8px;margin:10px 0}
+.lt-chip-cb{display:inline-flex;align-items:center;gap:6px;padding:5px 10px;border-radius:8px;background:var(--code);border:1px solid var(--line);font-size:13px;cursor:pointer;user-select:none}
+.lt-chip-cb:hover{background:var(--soft)}
+.lt-prog-box{margin:12px 0;padding:10px 12px;border-radius:10px;background:var(--code);border:1px solid var(--line)}
+.lt-prog-head{display:flex;flex-wrap:wrap;align-items:center;gap:10px;font-size:13px}
+.lt-charts-2{display:grid;grid-template-columns:repeat(auto-fit,minmax(420px,1fr));gap:14px;margin:14px 0}
+.lt-chart-card{background:var(--code);border:1px solid var(--line);border-radius:10px;padding:12px}
+.lt-chart-card h3{margin:0 0 6px;font-size:14.5px;color:var(--navy)}
+.lt-svg{width:100%;max-width:100%;height:auto;display:block;overflow:visible}
+.opt-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(340px,1fr));gap:12px;margin:12px 0}
+.opt-card{background:var(--code);border:1px solid var(--line);border-radius:10px;padding:12px 14px;display:flex;flex-direction:column;gap:8px;min-width:0}
+.opt-head{display:flex;flex-wrap:wrap;align-items:center;gap:7px}
+.opt-num{display:inline-flex;align-items:center;justify-content:center;width:24px;height:24px;border-radius:7px;background:var(--navy);color:var(--bg);font-size:12px;font-weight:700;flex:0 0 24px}
+.opt-title{font-size:14.5px;font-weight:700;color:var(--navy);flex:1;min-width:180px}
+.opt-ba{display:grid;gap:6px;font-size:13px;line-height:1.4}
+.opt-before{padding:6px 9px;border-radius:6px;border-left:3px solid var(--bad);background:var(--card)}
+.opt-after{padding:6px 9px;border-radius:6px;border-left:3px solid var(--ok);background:var(--card)}
+.opt-foot{display:flex;flex-direction:column;align-items:flex-start;gap:6px;font-size:12px;color:var(--muted);margin-top:auto}
+.opt-foot code{background:var(--card);border:1px solid var(--line);padding:2px 7px;border-radius:5px;font:11.5px Consolas,monospace;color:var(--teal);max-width:100%;white-space:normal;overflow-wrap:anywhere}
+.opt-foot .pill{display:block;max-width:100%;white-space:normal;overflow-wrap:anywhere;border-radius:8px;padding:5px 9px;line-height:1.35}
+.kpi-accent{border:1px solid var(--line);border-left:4px solid var(--teal)}
+.kpi-accent.kpi-ok{border-left-color:var(--ok);background:var(--soft);background:color-mix(in srgb,var(--ok) 9%,var(--card))}
+.kpi-accent.kpi-bad{border-left-color:var(--bad)}
+.kpi-accent.kpi-gold{border-left-color:var(--gold)}
+.kpi-sub{display:block;font-size:11.5px;color:var(--muted);margin-top:2px}
+.bd-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(320px,1fr));gap:12px;margin:12px 0}
+@media(max-width:700px){.compare{grid-template-columns:110px 1fr 90px}.chart{height:150px}.seg button{padding:6px 9px;font-size:12.5px}.match-head .m-score{margin-left:0}.lt-charts-2,.opt-grid,.bd-grid{grid-template-columns:1fr}}
 </style>
 </head>
 <body>
@@ -70,6 +150,8 @@ input,select{background:var(--card);color:var(--ink);border:1px solid var(--line
   <button data-p="butterfly">Эффект бабочки</button>
   <button data-p="tests">Тесты</button>
   <button data-p="load">Загрузка</button>
+  <button data-p="loadtest">Нагрузка</button>
+  <button data-p="optimization">Оптимизация</button>
 </nav>
 <main>
 
@@ -83,12 +165,22 @@ input,select{background:var(--card);color:var(--ink);border:1px solid var(--line
 <section id="twins" class="panel">
   <div class="card">
     <h2 style="margin-top:0">Поиск двойников рыночных ситуаций</h2>
-    <p class="mut">Выберите конец участка длиной 15–30 минут. Система сравнит цену, объём и волатильность со всей накопленной минутной историей той же бумаги.</p>
+    <p class="mut">Выберите эталонный участок длиной 15–30 минут и режим поиска. Система сравнит траекторию цены, относительный объём и волатильность с историей других бумаг («Двойники»), той же бумаги («Авторегрессия») или всего рынка, и проверит достоверность продолжения по доверительному интервалу Стьюдента.</p>
+    <div class="mode-bar">
+      <span class="mode-lbl">Режим поиска</span>
+      <div class="seg" id="twinMode" role="radiogroup" aria-label="Режим поиска" data-value="twins">
+        <button type="button" class="on" data-mode="twins" role="radio" aria-checked="true">Двойники (другие бумаги)</button>
+        <button type="button" data-mode="self" role="radio" aria-checked="false">Авторегрессия (та же бумага)</button>
+        <button type="button" data-mode="all" role="radio" aria-checked="false">Весь рынок</button>
+      </div>
+    </div>
     <div class="form">
-      <label style="min-width:280px">Бумага и эталонная сессия<select id="twinSession"></select></label>
+      <label style="min-width:280px">Бумага и эталонная сессия<select id="twinSession" style="max-width:340px;width:100%"></select></label>
       <label>Конец участка<input id="twinEnd" type="datetime-local"></label>
-      <label>Длина, минут<input id="twinLength" type="number" min="15" max="30" value="20" style="width:110px"></label>
-      <button class="b" id="findTwins">Найти 5 аналогов</button>
+      <label>Длина, минут<input id="twinLength" type="number" min="15" max="30" value="20" style="width:105px"></label>
+      <label>Аналогов<select id="twinLimit" style="width:92px"><option value="5">5</option><option value="10" selected>10</option><option value="15">15</option><option value="20">20</option></select></label>
+      <label>Доверие ДИ<select id="twinConf" style="width:96px"><option value="0.90">90%</option><option value="0.95" selected>95%</option><option value="0.99">99%</option></select></label>
+      <button class="b" id="findTwins">Найти и оценить ДИ</button>
     </div>
     <div id="twinResult"><div class="empty">Выберите участок и запустите поиск.</div></div>
   </div>
@@ -143,6 +235,79 @@ input,select{background:var(--card);color:var(--ink);border:1px solid var(--line
     <pre id="jobLog" style="min-height:140px">Загрузка не запускалась.</pre>
   </div>
 </section>
+
+<section id="loadtest" class="panel">
+  <div class="card">
+    <h2 style="margin-top:0">Нагрузочное тестирование БД (Baseline — до оптимизации)</h2>
+    <p class="mut">Живая проверка структуры из 9 таблиц и хранилищ (ClickHouse, PostgreSQL, MinIO) через реальные HTTP-запросы в режиме <code>engine=baseline</code>: поток сделок, аналитика/сводки, шквал «Двойников», смешанная OLTP+OLAP и стресс конкурентности. Рабочие данные <code>DEMO-SIM</code> не затрагиваются.</p>
+    <div class="mode-bar">
+      <span class="mode-lbl">Пресет нагрузки</span>
+      <div class="seg" id="ltPreset" role="radiogroup" aria-label="Пресет нагрузки" data-value="quick">
+        <button type="button" class="on" data-preset="quick" role="radio" aria-checked="true">Быстрая демонстрация (~30с)</button>
+        <button type="button" data-preset="full" role="radio" aria-checked="false">Полный прогон (~2 мин)</button>
+      </div>
+    </div>
+    <div id="ltScenarios" class="lt-sc-grid"></div>
+    <div class="toolbar">
+      <button class="b" id="ltRunAll">▶ Запустить baseline-нагрузку</button>
+      <button class="b alt" id="ltStop" disabled>■ Остановить</button>
+      <button class="b alt" id="ltClear" style="margin-left:auto">Очистить песочницу</button>
+    </div>
+    <div id="ltProgressWrap" class="lt-prog-box" style="display:none">
+      <div class="lt-prog-head">
+        <b id="ltProgTitle">Выполняется…</b>
+        <span class="mut" id="ltProgMeta"></span>
+        <span class="num" style="margin-left:auto;font-weight:700" id="ltProgPct">0%</span>
+      </div>
+      <div class="bar"><i id="ltProg" style="width:0"></i></div>
+      <details id="ltLogDetails">
+        <summary class="mut" style="cursor:pointer;font-size:12.5px">Живой лог прогона</summary>
+        <pre id="ltLog" style="max-height:220px">Ожидание запуска…</pre>
+      </details>
+    </div>
+    <div id="ltNotice"></div>
+  </div>
+  <div id="ltResults" style="margin-top:14px"><div class="card"><div class="empty">Загрузка состояния нагрузочного модуля…</div></div></div>
+</section>
+
+<section id="optimization" class="panel">
+  <div class="card">
+    <h2 style="margin-top:0">Архитектурные оптимизации хранилища</h2>
+    <p class="mut">8 реальных оптимизаций движка <code>engine=optimized</code> (пулы соединений, ClickHouse Materialized View, SQL push-down VWAP, префиксная дедупликация, инкрементальные свечи, батч-карантин PG, индекс «Двойников» с отсечением, компактный ответ) без изменения baseline-кода — для честного сравнения «До / После».</p>
+    <div id="optCatalog" class="opt-grid"><div class="empty">Загрузка каталога оптимизаций…</div></div>
+  </div>
+  <div class="card" style="margin-top:14px">
+    <h2 style="margin-top:0">Запуск оптимизированной нагрузки и сравнение «До → После»</h2>
+    <div class="mode-bar">
+      <span class="mode-lbl">Пресет нагрузки</span>
+      <div class="seg" id="optPreset" role="radiogroup" aria-label="Пресет оптимизированной нагрузки" data-value="quick">
+        <button type="button" class="on" data-preset="quick" role="radio" aria-checked="true">Быстрая демонстрация (~30с/движок)</button>
+        <button type="button" data-preset="full" role="radio" aria-checked="false">Полный прогон (~2 мин/движок)</button>
+      </div>
+    </div>
+    <div id="optScenarios" class="lt-chips"></div>
+    <div class="toolbar">
+      <button class="b hero" id="optRunCompare">⚡ Парный прогон: Baseline → Оптимизация</button>
+      <button class="b" id="optRunOnly">▶ Запустить оптимизированную нагрузку</button>
+      <button class="b alt" id="optStop" disabled>■ Остановить</button>
+      <button class="b alt" id="optClear" style="margin-left:auto">Очистить песочницу</button>
+    </div>
+    <div id="optProgressWrap" class="lt-prog-box" style="display:none">
+      <div class="lt-prog-head">
+        <b id="optProgTitle">Выполняется…</b>
+        <span class="mut" id="optProgMeta"></span>
+        <span class="num" style="margin-left:auto;font-weight:700" id="optProgPct">0%</span>
+      </div>
+      <div class="bar"><i id="optProg" style="width:0"></i></div>
+      <details id="optLogDetails">
+        <summary class="mut" style="cursor:pointer;font-size:12.5px">Живой лог прогона</summary>
+        <pre id="optLog" style="max-height:220px">Ожидание запуска…</pre>
+      </details>
+    </div>
+    <div id="optNotice"></div>
+  </div>
+  <div id="optResults" style="margin-top:14px"><div class="card"><div class="empty">Запустите оптимизированную нагрузку или парный прогон «До → После».</div></div></div>
+</section>
 </main>
 
 <script>
@@ -157,6 +322,7 @@ document.querySelectorAll("#nav button").forEach(b => b.onclick = () => {
   document.querySelectorAll(".panel").forEach(p => p.classList.toggle("on", p.id === b.dataset.p));
   if (b.dataset.p === "data") loadSide();
   if (b.dataset.p === "twins" || b.dataset.p === "butterfly") loadMarketSessions();
+  if (b.dataset.p === "loadtest" || b.dataset.p === "optimization") loadLoadtestState();
 });
 
 // статус
@@ -250,53 +416,491 @@ async function startRun(body) {
 $("#runDb").onclick = () => startRun({});
 
 // ---------- рыночная аналитика ----------
-let marketSessions = null;
-const dtValue = s => String(s).replace(" ", "T").slice(0, 16);
-const pct = (v, digits=2) => v == null ? "—" : (Number(v) * 100).toLocaleString("ru-RU", {maximumFractionDigits:digits}) + "%";
+let marketSessions = null, twinsReqId = 0;
+const MODE_LABELS = {
+  twins: "Двойники (другие бумаги)",
+  self: "Авторегрессия (та же бумага)",
+  all: "Весь рынок",
+};
+const dtValue = s => String(s ?? "").replace(" ", "T").slice(0, 16);
+const dtPretty = s => String(s ?? "").replace("T", " ").slice(0, 16);
+const pct = (v, digits=2) => v == null || !Number.isFinite(Number(v)) ? "—" : (Number(v) * 100).toLocaleString("ru-RU", {maximumFractionDigits:digits}) + "%";
+const spct = (v, digits=2) => {
+  if (v == null || !Number.isFinite(Number(v))) return "—";
+  const n = Number(v) * 100;
+  const clean = Math.abs(n) < Math.pow(10, -(digits + 1)) ? 0 : n;
+  return (clean > 0 ? "+" : "") + clean.toLocaleString("ru-RU", {minimumFractionDigits: digits, maximumFractionDigits: digits}) + "%";
+};
+const fmtR = (v, digits=2) => {
+  if (v == null || !Number.isFinite(Number(v))) return "—";
+  const n = Number(v), clean = Math.abs(n) < 1e-9 ? 0 : n;
+  return (clean > 0 ? "+" : "") + clean.toLocaleString("ru-RU", {minimumFractionDigits: digits, maximumFractionDigits: digits});
+};
+const fmtP = p => {
+  if (p == null || !Number.isFinite(Number(p))) return "—";
+  const v = Number(p);
+  if (v < 0.0001) return "< 0,0001";
+  if (v < 0.001) return "< 0,001";
+  const d = v < 0.01 ? 4 : 3;
+  return v.toLocaleString("ru-RU", {minimumFractionDigits: d, maximumFractionDigits: d});
+};
+const fmtShare = v => {
+  if (v == null || !Number.isFinite(Number(v))) return "—";
+  const n = Number(v);
+  return Math.round(n <= 1 ? n * 100 : n) + "%";
+};
+const valCls = v => v == null || !Number.isFinite(Number(v)) ? "mut" : Number(v) > 1e-9 ? "ok" : Number(v) < -1e-9 ? "bad" : "mut";
 const money = v => Number(v).toLocaleString("ru-RU", {maximumFractionDigits:4});
-const metric = (name, value) => `<div class="metric"><small>${name}</small><b>${value}</b></div>`;
+const metric = (name, value, cls="") => `<div class="metric"><small>${name}</small><b class="${cls} num">${value}</b></div>`;
 function sessionChoice(id) {
-  const [ticker_id, session_id] = $(id).value.split("|");
+  const val = $(id)?.value || "";
+  if (!val.includes("|")) return {ticker_id: "", session_id: ""};
+  const [ticker_id, session_id] = val.split("|");
   return {ticker_id, session_id};
 }
-function fillSessions(id, rows, preferredDemo) {
+function findSelectedSession(id) {
+  if (!marketSessions) return null;
+  const p = sessionChoice(id);
+  return marketSessions.find(x => String(x.ticker_id) === p.ticker_id && String(x.session_id) === p.session_id) || null;
+}
+function getTwinMode() { return $("#twinMode")?.dataset.value || "twins"; }
+function setTwinMode(mode) {
+  const wrap = $("#twinMode");
+  if (!wrap) return;
+  wrap.dataset.value = mode;
+  wrap.querySelectorAll("button[data-mode]").forEach(b => {
+    const on = b.dataset.mode === mode;
+    b.classList.toggle("on", on);
+    b.setAttribute("aria-checked", on ? "true" : "false");
+  });
+}
+function fillSessions(id, rows, preferredDemo, preferredTicker) {
   const select = $(id);
-  select.innerHTML = rows.map(s => `<option value="${s.ticker_id}|${s.session_id}">${esc(s.ticker)} · ${esc(s.session_date)} · ${s.minutes} мин${s.session_id >= 290000000000 ? " · DEMO-SIM" : ""}</option>`).join("");
-  if (preferredDemo) {
-    const i = rows.findIndex(s => s.session_id >= 290000000000);
-    if (i >= 0) select.selectedIndex = i;
+  const prev = select.value;
+  select.innerHTML = rows.map(s => `<option value="${s.ticker_id}|${s.session_id}">${esc(s.ticker)} · ${esc(s.session_date)} · ${s.minutes} мин${Number(s.session_id) >= 290000000000 ? " · DEMO-SIM" : ""}</option>`).join("");
+  if (prev && rows.some(s => `${s.ticker_id}|${s.session_id}` === prev)) {
+    select.value = prev;
+    return false;
   }
+  if (preferredDemo) {
+    const isDemo = s => Number(s.session_id) >= 290000000000;
+    let bestIdx = -1;
+    if (preferredTicker) {
+      const want = String(preferredTicker).toUpperCase();
+      let bestKey = "";
+      rows.forEach((s, idx) => {
+        if (isDemo(s) && String(s.ticker || "").toUpperCase() === want) {
+          const key = `${s.session_date || ""}|${s.last_minute || ""}|${String(s.session_id).padStart(20, "0")}`;
+          if (bestIdx < 0 || key > bestKey) { bestIdx = idx; bestKey = key; }
+        }
+      });
+    }
+    if (bestIdx < 0) bestIdx = rows.findIndex(isDemo);
+    if (bestIdx >= 0) select.selectedIndex = bestIdx;
+  }
+  return select.value !== prev;
 }
 async function loadMarketSessions() {
   if (!marketSessions) marketSessions = await api("api/market/sessions");
-  fillSessions("#twinSession", marketSessions.filter(s => s.minutes >= 15), true);
-  fillSessions("#bfSession", marketSessions.filter(s => s.trades > 0), true);
-  const s = marketSessions.find(x => String(x.session_id) === sessionChoice("#twinSession").session_id);
-  if (s) $("#twinEnd").value = dtValue(s.last_minute);
+  const changed = fillSessions("#twinSession", marketSessions.filter(s => s.minutes >= 15), true, "SBER");
+  fillSessions("#bfSession", marketSessions.filter(s => s.trades > 0), true, "SBER");
+  const s = findSelectedSession("#twinSession");
+  if (s && (changed || !$("#twinEnd").value)) $("#twinEnd").value = dtValue(s.last_minute);
 }
 function lineChart(candles, windowLength) {
   if (!candles?.length) return "";
-  const base = Number(candles[0].open), values = candles.map(c => Number(c.close) / base);
+  const base = Number(candles[0].open);
+  if (!(base > 0) || !Number.isFinite(base)) return "";
+  const values = candles.map(c => Number(c.close) / base).filter(Number.isFinite);
+  if (!values.length) return "";
   const lo = Math.min(...values), hi = Math.max(...values), span = hi - lo || 0.001;
   const x = i => 24 + i * 752 / Math.max(1, values.length - 1), y = v => 158 - (v - lo) * 126 / span;
   const points = values.map((v, i) => `${x(i).toFixed(1)},${y(v).toFixed(1)}`).join(" ");
-  const divider = candles.length > windowLength ? `<line x1="${x(windowLength - 1)}" y1="18" x2="${x(windowLength - 1)}" y2="164" stroke="#b97d12" stroke-dasharray="5 4"/><text x="${x(windowLength - 1) + 5}" y="30" fill="currentColor" font-size="11">последующие 30 минут</text>` : "";
-  return `<svg class="chart" viewBox="0 0 800 190" preserveAspectRatio="none"><line x1="24" y1="158" x2="776" y2="158" stroke="currentColor" opacity=".2"/><polyline points="${points}" fill="none" stroke="#1f7a7a" stroke-width="2.5" vector-effect="non-scaling-stroke"/>${divider}<text x="24" y="180" fill="currentColor" font-size="11">нормированная цена: первая = 100%</text><text x="760" y="180" text-anchor="end" fill="currentColor" font-size="11">${(lo * 100).toFixed(2)}–${(hi * 100).toFixed(2)}%</text></svg>`;
+  const divX = x(Math.min(windowLength - 1, values.length - 1));
+  const divider = values.length > windowLength ? `<line x1="${divX.toFixed(1)}" y1="18" x2="${divX.toFixed(1)}" y2="164" stroke="var(--gold)" stroke-dasharray="5 4"/><text x="${(divX + 5).toFixed(1)}" y="30" fill="currentColor" font-size="11">последующие 30 минут</text>` : "";
+  return `<svg class="chart" viewBox="0 0 800 190" preserveAspectRatio="none"><line x1="24" y1="158" x2="776" y2="158" stroke="currentColor" opacity=".2"/><polyline points="${points}" fill="none" stroke="var(--teal)" stroke-width="2.5" vector-effect="non-scaling-stroke"/>${divider}<text x="24" y="180" fill="currentColor" font-size="11">нормированная цена: первая = 100%</text><text x="760" y="180" text-anchor="end" fill="currentColor" font-size="11">${(lo * 100).toFixed(2)}–${(hi * 100).toFixed(2)}%</text></svg>`;
+}
+function nicePercentTicks(minFrac, maxFrac) {
+  let lo = minFrac * 100, hi = maxFrac * 100;
+  if (!Number.isFinite(lo) || !Number.isFinite(hi)) { lo = -1; hi = 1; }
+  if (hi - lo < 0.2) {
+    const mid = (hi + lo) / 2;
+    lo = mid - 0.15; hi = mid + 0.15;
+  }
+  const pad = (hi - lo) * 0.10;
+  lo = Math.min(lo - pad, 0);
+  hi = Math.max(hi + pad, 0);
+  const rawStep = (hi - lo) / 5 || 0.1;
+  const pow = Math.pow(10, Math.floor(Math.log10(rawStep)));
+  const norm = rawStep / pow;
+  const mult = norm <= 1 ? 1 : norm <= 2 ? 2 : norm <= 2.5 ? 2.5 : norm <= 5 ? 5 : 10;
+  const step = mult * pow;
+  const tMin = Math.floor(lo / step) * step;
+  const tMax = Math.ceil(hi / step) * step;
+  const ticks = [];
+  const count = Math.min(12, Math.max(2, Math.round((tMax - tMin) / step)));
+  for (let i = 0; i <= count; i++) {
+    const v = tMin + i * step;
+    ticks.push(Math.abs(v) < 1e-9 ? 0 : Number(v.toFixed(6)));
+  }
+  const decimals = Math.abs(step - Math.round(step)) < 1e-6 ? 0
+    : Math.abs(step * 10 - Math.round(step * 10)) < 1e-6 ? 1
+    : Math.abs(step * 100 - Math.round(step * 100)) < 1e-6 ? 2 : 3;
+  return {yMin: tMin / 100, yMax: tMax / 100, ticks, decimals};
+}
+function confidenceChart(d) {
+  const targetCandles = Array.isArray(d.target?.candles) ? d.target.candles : [];
+  const L = Math.max(2, Number(d.length) || targetCandles.length || 20);
+  const matches = Array.isArray(d.matches) ? d.matches : [];
+  const rawTraj = Array.isArray(d.confidence?.trajectory) ? d.confidence.trajectory : [];
+  const traj = rawTraj
+    .filter(p => p && Number.isFinite(Number(p.offset)) && Number(p.offset) >= 1 && Number(p.offset) <= 30)
+    .sort((a, b) => Number(a.offset) - Number(b.offset));
+  const confPct = Math.round(Number(d.confidence?.level ?? d.confidence_level ?? 0.95) * 100);
+  const ticker = d.ticker || d.target?.ticker || "";
+
+  // Эталон: нормировка к close последней свечи (t = 0 -> 0%)
+  const targetPts = [];
+  const baseClose = targetCandles.length ? Number(targetCandles[targetCandles.length - 1].close) : 0;
+  if (baseClose > 0 && Number.isFinite(baseClose)) {
+    const nT = targetCandles.length;
+    for (let i = 0; i < nT; i++) {
+      const cl = Number(targetCandles[i].close);
+      if (Number.isFinite(cl)) targetPts.push({t: i - (nT - 1), y: cl / baseClose - 1});
+    }
+  }
+
+  // Продолжения каждого найденного аналога (t = 0 .. +30)
+  const matchSeries = [];
+  for (const m of matches) {
+    const cs = Array.isArray(m.candles) ? m.candles : [];
+    if (cs.length <= L) continue;
+    const anchor = Number(cs[L - 1]?.close);
+    if (!(anchor > 0) || !Number.isFinite(anchor)) continue;
+    const pts = [{t: 0, y: 0}];
+    const fLen = Math.min(30, cs.length - L);
+    for (let k = 1; k <= fLen; k++) {
+      const cl = Number(cs[L - 1 + k]?.close);
+      if (Number.isFinite(cl)) pts.push({t: k, y: cl / anchor - 1});
+    }
+    if (pts.length > 1) {
+      matchSeries.push({
+        label: `${m.ticker || ticker} · ${dtPretty(m.start)} (${Number(m.score || 0).toFixed(1)}%)`,
+        pts,
+      });
+    }
+  }
+
+  // Средняя траектория и сегменты доверительного коридора
+  const meanPts = [];
+  const ciSegs = [];
+  let curSeg = [];
+  for (const p of traj) {
+    const t = Number(p.offset);
+    if (p.mean != null && Number.isFinite(Number(p.mean))) {
+      if (!meanPts.length && t === 1) meanPts.push({t: 0, y: 0});
+      meanPts.push({t, y: Number(p.mean)});
+    }
+    const lo = p.ci_low != null ? Number(p.ci_low) : NaN;
+    const hi = p.ci_high != null ? Number(p.ci_high) : NaN;
+    if (Number.isFinite(lo) && Number.isFinite(hi)) {
+      if (curSeg.length && t !== curSeg[curSeg.length - 1].t + 1) {
+        ciSegs.push(curSeg); curSeg = [];
+      }
+      if (!curSeg.length && t === 1) curSeg.push({t: 0, lo: 0, hi: 0});
+      curSeg.push({t, lo, hi});
+    } else if (curSeg.length) {
+      ciSegs.push(curSeg); curSeg = [];
+    }
+  }
+  if (curSeg.length) ciSegs.push(curSeg);
+
+  const allY = [0];
+  targetPts.forEach(p => allY.push(p.y));
+  matchSeries.forEach(s => s.pts.forEach(p => allY.push(p.y)));
+  meanPts.forEach(p => allY.push(p.y));
+  ciSegs.forEach(seg => seg.forEach(p => { allY.push(p.lo); allY.push(p.hi); }));
+
+  const {yMin, yMax, ticks: yTicks, decimals: yDec} = nicePercentTicks(Math.min(...allY), Math.max(...allY));
+  const W = 920, H = 320, padL = 68, padR = 26, padT = 34, padB = 38;
+  const plotX0 = padL, plotX1 = W - padR, plotY0 = padT, plotY1 = H - padB;
+  const tMin = -(L - 1), tMax = 30;
+  const X = t => plotX0 + ((t - tMin) / (tMax - tMin)) * (plotX1 - plotX0);
+  const Y = v => plotY1 - ((v - yMin) / (yMax - yMin || 1)) * (plotY1 - plotY0);
+  const xZero = X(0), yZero = Y(0);
+
+  // Горизонтальная сетка и ось Y
+  const yGrid = yTicks.map(vPct => {
+    const yy = Y(vPct / 100);
+    const isZero = Math.abs(vPct) < 1e-9;
+    const lbl = isZero ? "0%" : (vPct > 0 ? "+" : "") + vPct.toLocaleString("ru-RU", {minimumFractionDigits: yDec, maximumFractionDigits: yDec}) + "%";
+    return `<line x1="${plotX0}" y1="${yy.toFixed(1)}" x2="${plotX1}" y2="${yy.toFixed(1)}" stroke="${isZero ? "var(--muted)" : "var(--line)"}" stroke-width="${isZero ? "1.4" : "1"}" ${isZero ? 'stroke-dasharray="5 4" stroke-opacity="0.9"' : 'stroke-opacity="0.65"'}/>`
+      + `<text x="${plotX0 - 8}" y="${(yy + 4).toFixed(1)}" text-anchor="end" fill="${isZero ? "var(--navy)" : "var(--muted)"}" font-size="11" font-weight="${isZero ? "700" : "400"}">${lbl}</text>`;
+  }).join("");
+
+  // Вертикальная сетка и ось X
+  const xTicks = [tMin, 0, 5, 15, 30];
+  const xGrid = xTicks.map(t => {
+    const xx = X(t);
+    const lbl = t === 0 ? "0" : (t > 0 ? `+${t}м` : `${t}м`);
+    const guide = t > 0 ? `<line x1="${xx.toFixed(1)}" y1="${plotY0}" x2="${xx.toFixed(1)}" y2="${plotY1}" stroke="var(--line)" stroke-dasharray="2 3" stroke-opacity="0.7"/>` : "";
+    return `${guide}<line x1="${xx.toFixed(1)}" y1="${plotY1}" x2="${xx.toFixed(1)}" y2="${plotY1 + 5}" stroke="var(--muted)" stroke-opacity="0.6"/>`
+      + `<text x="${xx.toFixed(1)}" y="${plotY1 + 20}" text-anchor="middle" fill="${t === 0 ? "var(--navy)" : "var(--muted)"}" font-size="11" font-weight="${t === 0 ? "700" : "400"}">${lbl}</text>`;
+  }).join("");
+
+  // Полигон(ы) доверительного интервала
+  const ciSvg = ciSegs.map(seg => {
+    if (seg.length === 1) {
+      const p = seg[0], xx = X(p.t).toFixed(1);
+      return `<line x1="${xx}" y1="${Y(p.hi).toFixed(1)}" x2="${xx}" y2="${Y(p.lo).toFixed(1)}" stroke="var(--teal)" stroke-width="2" stroke-opacity="0.6"/>`;
+    }
+    const upper = seg.map(p => `${X(p.t).toFixed(1)},${Y(p.hi).toFixed(1)}`);
+    const lower = [...seg].reverse().map(p => `${X(p.t).toFixed(1)},${Y(p.lo).toFixed(1)}`);
+    const polyPts = [...upper, ...lower].join(" ");
+    const hiLine = upper.join(" ");
+    const loLine = seg.map(p => `${X(p.t).toFixed(1)},${Y(p.lo).toFixed(1)}`).join(" ");
+    return `<polygon points="${polyPts}" fill="var(--teal)" fill-opacity="0.20"/>`
+      + `<polyline points="${hiLine}" fill="none" stroke="var(--teal)" stroke-width="1.1" stroke-dasharray="3 3" stroke-opacity="0.65"/>`
+      + `<polyline points="${loLine}" fill="none" stroke="var(--teal)" stroke-width="1.1" stroke-dasharray="3 3" stroke-opacity="0.65"/>`;
+  }).join("");
+
+  // Тонкие линии двойников
+  const matchesSvg = matchSeries.map(s => {
+    const pts = s.pts.map(p => `${X(p.t).toFixed(1)},${Y(p.y).toFixed(1)}`).join(" ");
+    return `<polyline points="${pts}" fill="none" stroke="var(--gold)" stroke-width="1.35" stroke-opacity="0.42" stroke-linejoin="round"><title>${esc(s.label)}</title></polyline>`;
+  }).join("");
+
+  // Жирная средняя траектория
+  const meanSvg = meanPts.length > 1
+    ? `<polyline points="${meanPts.map(p => `${X(p.t).toFixed(1)},${Y(p.y).toFixed(1)}`).join(" ")}" fill="none" stroke="var(--teal)" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round"/>`
+    : "";
+
+  // Маркеры на ключевых горизонтах +5, +15, +30
+  const horizons = d.confidence?.horizons || {};
+  const horizonDots = [5, 15, 30].map(h => {
+    const hd = horizons[String(h)];
+    if (!hd || hd.mean == null || !Number.isFinite(Number(hd.mean))) return "";
+    const cx = X(h).toFixed(1), cy = Y(Number(hd.mean)).toFixed(1);
+    const fill = hd.significant ? (Number(hd.mean) >= 0 ? "var(--ok)" : "var(--bad)") : "var(--teal)";
+    const tip = `+${h} мин: среднее ${spct(hd.mean)}, ${confPct}% ДИ [${spct(hd.ci_low)}; ${spct(hd.ci_high)}], p = ${fmtP(hd.p_value)}`;
+    return `<circle cx="${cx}" cy="${cy}" r="4.2" fill="${fill}" stroke="var(--card)" stroke-width="1.6"><title>${esc(tip)}</title></circle>`;
+  }).join("");
+
+  // Эталонная кривая (слева от t = 0)
+  const targetSvg = targetPts.length > 1
+    ? `<polyline points="${targetPts.map(p => `${X(p.t).toFixed(1)},${Y(p.y).toFixed(1)}`).join(" ")}" fill="none" stroke="var(--navy)" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/>`
+    : "";
+
+  // Подсказка на правой части при недостатке данных
+  const rightMid = ((xZero + plotX1) / 2).toFixed(1);
+  const emptyNote = !matches.length
+    ? `<text x="${rightMid}" y="${((plotY0 + plotY1) / 2).toFixed(1)}" text-anchor="middle" fill="var(--muted)" font-size="13">Аналоги не найдены — измените режим или параметры поиска</text>`
+    : (!ciSegs.length ? `<text x="${(plotX1 - 6).toFixed(1)}" y="${plotY0 + 18}" text-anchor="end" fill="var(--muted)" font-size="11">ДИ строится при N ≥ 2 с продолжением</text>` : "");
+
+  const targetMeta = `Эталон ${esc(ticker)}: ${dtPretty(d.target?.start)} → ${dtPretty(d.target?.end)}`;
+  return `<div class="ci-box">
+    <div class="ci-head">
+      <h3>Сводная траектория и ${confPct}% доверительный коридор продолжения</h3>
+      <span class="mut" style="font-size:12.5px">${targetMeta}</span>
+    </div>
+    <svg class="ci-chart" viewBox="0 0 ${W} ${H}" role="img" aria-label="Сводный график эталона, аналогов и доверительного интервала">
+      <rect x="${xZero.toFixed(1)}" y="${plotY0}" width="${(plotX1 - xZero).toFixed(1)}" height="${plotY1 - plotY0}" fill="var(--soft)" fill-opacity="0.35"/>
+      ${yGrid}
+      ${xGrid}
+      <line x1="${xZero.toFixed(1)}" y1="${plotY0}" x2="${xZero.toFixed(1)}" y2="${plotY1}" stroke="var(--gold)" stroke-width="1.6" stroke-dasharray="5 4"/>
+      <text x="${(xZero - 8).toFixed(1)}" y="${plotY0 - 10}" text-anchor="end" fill="var(--navy)" font-size="11.5" font-weight="600">Эталон (${esc(ticker)})</text>
+      <text x="${(xZero + 8).toFixed(1)}" y="${plotY0 - 10}" text-anchor="start" fill="var(--gold)" font-size="11.5" font-weight="600">Конец эталона → последующие 30 мин</text>
+      ${ciSvg}
+      ${matchesSvg}
+      ${meanSvg}
+      ${targetSvg}
+      <circle cx="${xZero.toFixed(1)}" cy="${yZero.toFixed(1)}" r="4" fill="var(--navy)" stroke="var(--card)" stroke-width="1.5"/>
+      ${horizonDots}
+      ${emptyNote}
+    </svg>
+    <div class="legend">
+      <span class="lg-item"><i class="lg-line" style="background:var(--navy)"></i>Эталон (${tMin}..0 мин, база 0% в t = 0)</span>
+      <span class="lg-item"><i class="lg-line" style="background:var(--gold);opacity:.65;height:2px"></i>Траектории аналогов (${matchSeries.length})</span>
+      <span class="lg-item"><i class="lg-band"></i>${confPct}% ДИ (t-Стьюдента)</span>
+      <span class="lg-item"><i class="lg-line" style="background:var(--teal)"></i>Средняя траектория</span>
+      <span class="lg-item"><i class="lg-dash"></i>Нулевая доходность (0%)</span>
+    </div>
+  </div>`;
+}
+function renderVerdict(d) {
+  const conf = d.confidence || {};
+  const v = conf.verdict || {status: "insufficient", title: "Нет данных для оценки", explanation: ""};
+  const status = v.status === "reliable" || v.status === "weak" ? v.status : "insufficient";
+  const badgeMap = {
+    reliable: "✓ Достоверный паттерн",
+    weak: "⚠ Слабый / недостоверный сигнал",
+    insufficient: "○ Недостаточно данных",
+  };
+  const modeLabel = MODE_LABELS[d.mode] || d.mode || MODE_LABELS[getTwinMode()];
+  const confPct = Math.round(Number(conf.level ?? d.confidence_level ?? 0.95) * 100);
+  const bestCls = status === "reliable" ? "ok" : status === "weak" ? "run" : "mut";
+  const bestTag = v.best_horizon != null ? `<span class="pill ${bestCls}">Лучший горизонт: +${esc(v.best_horizon)} мин</span>` : "";
+  const avgScore = v.avg_score != null && Number.isFinite(Number(v.avg_score)) ? Number(v.avg_score).toFixed(1) + "%" : "—";
+  const avgR = fmtR(v.avg_pearson_r, 3);
+  const nMatches = conf.n_matches ?? d.matches?.length ?? 0;
+
+  return `<div class="verdict v-${status}">
+      <div class="v-head">
+        <span class="v-badge">${badgeMap[status]}</span>
+        <h3 class="v-title">${esc(v.title || badgeMap[status])}</h3>
+        ${bestTag}
+      </div>
+      ${v.explanation ? `<p class="v-desc">${esc(v.explanation)}</p>` : ""}
+    </div>
+    <div class="metrics">
+      ${metric("Режим поиска", esc(modeLabel), "txt")}
+      ${metric("Уровень ДИ", confPct + "%")}
+      ${metric("Найдено аналогов", String(nMatches))}
+      ${metric("Среднее сходство", avgScore)}
+      ${metric("Средняя корреляция r", avgR)}
+      ${metric("Эталон: доходность", spct(d.target?.return), valCls(d.target?.return))}
+      ${metric("Эталон: объём", d.target?.volume_ratio == null ? "—" : Number(d.target.volume_ratio).toFixed(2) + "×")}
+    </div>`;
+}
+function renderHorizonsTable(d) {
+  const conf = d.confidence || {};
+  const horizons = conf.horizons || {};
+  const confPct = Math.round(Number(conf.level ?? d.confidence_level ?? 0.95) * 100);
+  const bestH = conf.verdict?.best_horizon != null ? String(conf.verdict.best_horizon) : null;
+  const keys = ["5", "15", "30"];
+
+  // Общий симметричный масштаб шкалы ДИ по всем горизонтам
+  let maxAbs = 0.005;
+  for (const k of keys) {
+    const h = horizons[k];
+    if (!h) continue;
+    for (const val of [h.ci_low, h.ci_high, h.mean]) {
+      if (val != null && Number.isFinite(Number(val))) maxAbs = Math.max(maxAbs, Math.abs(Number(val)));
+    }
+  }
+  maxAbs *= 1.1;
+  const toPctPos = v => Math.max(2, Math.min(98, 50 + (Number(v) / maxAbs) * 48));
+
+  const rows = keys.map(k => {
+    const h = horizons[k] || {n: 0};
+    const n = Number(h.n || 0);
+    const hasCi = h.ci_low != null && h.ci_high != null && Number.isFinite(Number(h.ci_low)) && Number.isFinite(Number(h.ci_high));
+    const isBest = bestH === k;
+
+    let ciScale = "";
+    if (hasCi) {
+      const pLo = toPctPos(h.ci_low), pHi = toPctPos(h.ci_high);
+      const left = Math.min(pLo, pHi), width = Math.max(2, Math.abs(pHi - pLo));
+      const spanCls = h.significant ? (Number(h.mean) >= 0 ? "sig-up" : "sig-dn") : "";
+      const dot = h.mean != null && Number.isFinite(Number(h.mean))
+        ? `<i class="ci-dot" style="left:${toPctPos(h.mean).toFixed(1)}%"></i>` : "";
+      ciScale = `<span class="ci-scale" title="Шкала относительно 0% (±${(maxAbs * 100).toFixed(2)}%)"><i class="ci-track"></i><i class="ci-zero"></i><i class="ci-span ${spanCls}" style="left:${left.toFixed(1)}%;width:${width.toFixed(1)}%"></i>${dot}</span>`;
+    }
+    const ciText = hasCi ? `[${spct(h.ci_low)}; ${spct(h.ci_high)}]` : "—";
+
+    const dirIcon = h.direction === "up" ? '<span class="ok">↑</span>' : h.direction === "down" ? '<span class="bad">↓</span>' : '<span class="mut">→</span>';
+    const dirTip = h.positive_share != null || h.negative_share != null
+      ? `Рост: ${fmtShare(h.positive_share)}, падение: ${fmtShare(h.negative_share)}` : "";
+    const dirCell = h.direction_agreement != null ? `${dirIcon} <span class="num">${fmtShare(h.direction_agreement)}</span>` : "—";
+
+    const pCls = h.significant ? "ok" : (h.p_value != null && Number(h.p_value) < (conf.alpha ?? 0.05) ? "run" : "mut");
+    const pTip = h.t_stat != null && Number.isFinite(Number(h.t_stat)) ? `t = ${Number(h.t_stat).toFixed(3)}` : "";
+
+    let statusPill;
+    if (n < 3 || !hasCi) statusPill = '<span class="pill mut">Мало данных</span>';
+    else if (h.significant) statusPill = '<span class="pill ok">✓ Значим</span>';
+    else if (h.excludes_zero === false) statusPill = '<span class="pill run">≈ Пересекает 0</span>';
+    else statusPill = '<span class="pill run">≈ Незначим</span>';
+
+    const meanTip = h.weighted_mean != null ? `Взвешенное среднее: ${spct(h.weighted_mean)}` : "";
+    return `<tr>
+      <td><b>+${k} мин</b>${isBest ? ' <span class="tag tag-twin">лучший</span>' : ""}</td>
+      <td class="num">${n}</td>
+      <td class="${valCls(h.mean)} num" title="${esc(meanTip)}"><b>${spct(h.mean)}</b></td>
+      <td class="${valCls(h.median)} num">${spct(h.median)}</td>
+      <td><div class="ci-cell"><span class="num">${ciText}</span>${ciScale}</div></td>
+      <td title="${esc(dirTip)}">${dirCell}</td>
+      <td class="${pCls} num" title="${esc(pTip)}">${fmtP(h.p_value)}</td>
+      <td>${statusPill}</td>
+    </tr>`;
+  }).join("");
+
+  return `<h3 style="margin:14px 0 8px">Проверка достоверности по горизонтам (${confPct}% ДИ Стьюдента)</h3>
+    <div class="grid" style="max-height:none">
+      <table>
+        <tr>
+          <th>Горизонт</th>
+          <th>Выборка N</th>
+          <th>Среднее</th>
+          <th>Медиана</th>
+          <th>${confPct}% ДИ [ниж.; верх.] и шкала от 0%</th>
+          <th>Совпадение направления</th>
+          <th>p-value</th>
+          <th>Вывод</th>
+        </tr>
+        ${rows}
+      </table>
+    </div>`;
 }
 async function findTwins() {
   const p = sessionChoice("#twinSession"), out = $("#twinResult");
-  out.innerHTML = '<div class="empty">Ищем похожие окна…</div>';
+  if (!p.ticker_id || !p.session_id) {
+    out.innerHTML = '<div class="empty">Нет доступных сессий с минутными свечами. Загрузите данные во вкладке «Загрузка».</div>';
+    return;
+  }
+  const reqId = ++twinsReqId;
+  out.innerHTML = '<div class="empty">Ищем аналоги и рассчитываем доверительный интервал…</div>';
   try {
-    const query = new URLSearchParams({...p, end: $("#twinEnd").value, length: $("#twinLength").value, limit: 5});
+    const query = new URLSearchParams({
+      ticker_id: p.ticker_id,
+      session_id: p.session_id,
+      length: $("#twinLength").value,
+      limit: $("#twinLimit").value,
+      mode: getTwinMode(),
+      confidence: $("#twinConf").value,
+    });
+    if ($("#twinEnd").value) query.set("end", $("#twinEnd").value);
     const d = await api("api/market/twins?" + query);
-    const matches = d.matches.map((m, i) => `<div class="match"><h4>${i + 1}. Сессия ${m.session_id} · ${esc(m.start)} — сходство ${m.score.toFixed(1)}%</h4>
-      <div class="metrics">${metric("Доходность внутри окна", pct(m.return))}${metric("Объём к предыдущему окну", m.volume_ratio == null ? "—" : m.volume_ratio.toFixed(2) + "×")}${metric("Через 5 минут", pct(m.outcomes["5"]))}${metric("Через 15 минут", pct(m.outcomes["15"]))}${metric("Через 30 минут", pct(m.outcomes["30"]))}</div>
-      ${lineChart(m.candles, d.length)}</div>`).join("");
-    out.innerHTML = `<div class="metrics">${metric("Эталон: доходность", pct(d.target.return))}${metric("Эталон: объём", d.target.volume_ratio == null ? "—" : d.target.volume_ratio.toFixed(2) + "×")}${metric("Найдено аналогов", d.matches.length)}</div>
-      <h3>Выбранный участок</h3>${lineChart(d.target.candles, d.length)}
-      <div class="notice">${esc(d.disclaimer)}<br><small>${esc(d.method)}</small></div>
-      ${matches || '<div class="empty">Похожих непересекающихся окон пока нет. Загрузите больше истории.</div>'}`;
-  } catch (e) { out.innerHTML = `<div class="notice bad">${esc(e.message)}</div>`; }
+    if (reqId !== twinsReqId) return;
+
+    const matchesHtml = (d.matches || []).map((m, i) => {
+      const mTicker = m.ticker || d.ticker || "";
+      const sameBadge = m.is_same_ticker === false
+        ? '<span class="tag tag-twin">другая бумага</span>'
+        : '<span class="tag tag-self">та же бумага</span>';
+      const rTxt = m.pearson_r != null && Number.isFinite(Number(m.pearson_r)) ? `r = ${fmtR(m.pearson_r, 2)}` : "r = —";
+      const scoreTxt = m.score != null && Number.isFinite(Number(m.score)) ? Number(m.score).toFixed(1) + "%" : "—";
+      return `<div class="match">
+        <div class="match-head">
+          <b>${i + 1}.</b>
+          <span class="ticker-pill">${esc(mTicker)}</span>
+          ${sameBadge}
+          <span class="m-meta">Сессия ${esc(m.session_id)} · ${esc(dtPretty(m.start))}</span>
+          <span class="m-score">сходство ${scoreTxt} · ${rTxt}</span>
+        </div>
+        <div class="metrics">
+          ${metric("Доходность внутри окна", spct(m.return), valCls(m.return))}
+          ${metric("Объём к предыдущему окну", m.volume_ratio == null ? "—" : Number(m.volume_ratio).toFixed(2) + "×")}
+          ${metric("Корреляция r", fmtR(m.pearson_r, 3))}
+          ${metric("Через 5 минут", spct(m.outcomes?.["5"]), valCls(m.outcomes?.["5"]))}
+          ${metric("Через 15 минут", spct(m.outcomes?.["15"]), valCls(m.outcomes?.["15"]))}
+          ${metric("Через 30 минут", spct(m.outcomes?.["30"]), valCls(m.outcomes?.["30"]))}
+        </div>
+        ${lineChart(m.candles, d.length)}
+      </div>`;
+    }).join("");
+
+    out.innerHTML = renderVerdict(d)
+      + confidenceChart(d)
+      + renderHorizonsTable(d)
+      + `<div class="notice">${esc(d.disclaimer)}<br><small>${esc(d.method)}</small></div>`
+      + (matchesHtml
+        ? `<h3 style="margin:16px 0 4px">Найденные аналоги (${d.matches.length})</h3>${matchesHtml}`
+        : '<div class="empty">Похожих непересекающихся окон пока нет. Попробуйте другой режим поиска или загрузите больше истории.</div>');
+  } catch (e) {
+    if (reqId !== twinsReqId) return;
+    out.innerHTML = `<div class="notice bad">${esc(e.message)}</div>`;
+  }
 }
 async function calcButterfly() {
   const p = sessionChoice("#bfSession"), out = $("#bfResult");
@@ -314,19 +918,882 @@ async function calcButterfly() {
 }
 $("#findTwins").onclick = findTwins;
 $("#calcBf").onclick = calcButterfly;
+document.querySelectorAll("#twinMode button[data-mode]").forEach(btn => btn.onclick = () => {
+  setTwinMode(btn.dataset.mode);
+  if ($("#twinSession").value) findTwins();
+});
 $("#twinSession").onchange = () => {
-  const p = sessionChoice("#twinSession"), s = marketSessions.find(x => String(x.session_id) === p.session_id);
+  const s = findSelectedSession("#twinSession");
   if (s) $("#twinEnd").value = dtValue(s.last_minute);
+  if ($("#twinSession").value) findTwins();
 };
+["#twinEnd", "#twinLength", "#twinLimit", "#twinConf"].forEach(sel => {
+  $(sel).onchange = () => { if ($("#twinSession").value) findTwins(); };
+});
 
 // ---------- загрузка ----------
 async function job(url, body) {
   const {id} = await api(url, body); const log = $("#jobLog"); log.textContent = "Запуск…";
-  const t = setInterval(async () => { const j = await api("api/job/" + id); log.textContent = j.lines.join("\n") + (j.status === "running" ? "\n…" : ""); if (j.status !== "running") { clearInterval(t); loadStatus(); cur = null; } }, 700);
+  const t = setInterval(async () => { const j = await api("api/job/" + id); log.textContent = j.lines.join("\n") + (j.status === "running" ? "\n…" : ""); if (j.status !== "running") { clearInterval(t); loadStatus(); cur = null; marketSessions = null; $("#twinEnd").value = ""; } }, 700);
 }
 $("#seed").onclick = () => job("api/seed", {live: false, day: $("#withDay").checked});
 $("#seedLive").onclick = () => job("api/seed", {live: true, day: $("#withDay").checked});
 $("#reset").onclick = () => confirm("Очистить базы service в PostgreSQL, ClickHouse и сырьё в MinIO?") && job("api/reset", {});
+
+// ---------- нагрузка и оптимизация ----------
+const LT_SCENARIO_ORDER = ["ingest_volume", "analytics_summary", "twins_storm", "mixed_realtime", "concurrency_stress"];
+const LT_SHORT_NAME = {
+  ingest_volume: "Поток сделок",
+  analytics_summary: "Аналитика OLAP",
+  twins_storm: "Шквал Двойников",
+  mixed_realtime: "Смешанная OLTP+OLAP",
+  concurrency_stress: "Стресс c=1..16",
+};
+const LT_FALLBACK_SCENARIOS = [
+  {id: "ingest_volume", title: "Поток сделок с биржи", description: "Пакетная запись POST /api/ingest?candles=1 (85% valid / 10% dup / 5% reject всех 6 правил)."},
+  {id: "analytics_summary", title: "Аналитика и сводки (OLAP)", description: "Конкурентные запросы /market/butterfly, /market/sessions и /tables поверх массива сделок."},
+  {id: "twins_storm", title: "Шквал запросов к «Двойникам»", description: "6 потоков по разным тикерам (SBER/GAZP/LKOH/ROSN/GMKN), минутам и режимам twins/self/all."},
+  {id: "mixed_realtime", title: "Смешанная OLTP + OLAP", description: "Одновременные писатели POST /api/ingest и читатели butterfly + twins + sessions."},
+  {id: "concurrency_stress", title: "Стресс конкурентности (Step-Up)", description: "Ступенчатый рост потоков c = 1, 4, 8, 16 с фиксацией RPS, p95/p99 и пика соединений PG."},
+];
+
+let ltState = null, ltPollTimer = null, ltActiveJobId = null, ltActiveEngine = null;
+let ltSelected = new Set(LT_SCENARIO_ORDER), optSelected = new Set(LT_SCENARIO_ORDER);
+
+const ltFin = v => v != null && Number.isFinite(Number(v)) ? Number(v) : null;
+const ltFmt = (v, d = 1) => {
+  const n = ltFin(v);
+  return n == null ? "—" : n.toLocaleString("ru-RU", {minimumFractionDigits: d, maximumFractionDigits: d});
+};
+const ltInt = v => {
+  const n = ltFin(v);
+  return n == null ? "—" : Math.round(n).toLocaleString("ru-RU");
+};
+const ltShortK = v => {
+  const n = ltFin(v);
+  if (n == null) return "—";
+  if (Math.abs(n) >= 1e6) return (n / 1e6).toFixed(2) + "M";
+  if (Math.abs(n) >= 1e3) return (n / 1e3).toFixed(1) + "k";
+  return String(Math.round(n));
+};
+const ltScShort = (id, title) => LT_SHORT_NAME[id] || title || id;
+
+function ltNiceTicks(maxVal, nIntervals = 4) {
+  let hi = ltFin(maxVal);
+  if (hi == null || hi <= 0) hi = 1;
+  const raw = hi / Math.max(1, nIntervals);
+  const pow = Math.pow(10, Math.floor(Math.log10(raw || 1)));
+  const norm = raw / pow;
+  const mult = norm <= 1 ? 1 : norm <= 2 ? 2 : norm <= 2.5 ? 2.5 : norm <= 5 ? 5 : 10;
+  const step = mult * pow;
+  const top = Math.max(step, Math.ceil(hi / step) * step);
+  const ticks = [];
+  const cnt = Math.min(10, Math.max(2, Math.round(top / step)));
+  for (let i = 0; i <= cnt; i++) {
+    const v = i * step;
+    ticks.push(Math.abs(v) < 1e-9 ? 0 : Number(v.toFixed(6)));
+  }
+  return {top, ticks};
+}
+function ltFmtTick(v) {
+  if (Math.abs(v) < 1e-9) return "0";
+  if (Math.abs(v - Math.round(v)) < 1e-6) return Math.round(v).toLocaleString("ru-RU");
+  if (Math.abs(v * 10 - Math.round(v * 10)) < 1e-6) return v.toFixed(1);
+  return v.toFixed(2);
+}
+
+function getOrderedScenarios(runObj) {
+  const map = runObj?.scenarios || {};
+  const keys = Object.keys(map);
+  const ordered = LT_SCENARIO_ORDER.filter(k => map[k]);
+  keys.forEach(k => { if (!ordered.includes(k)) ordered.push(k); });
+  return ordered.map(k => ({id: k, ...map[k]}));
+}
+function normStep(st) {
+  const lat = st?.latency_ms || st?.writers?.latency_ms || {};
+  return {
+    c: ltFin(st?.concurrency ?? st?.c) ?? 1,
+    rps: ltFin(st?.rps ?? st?.ok_rps ?? st?.writers?.ok_rps) ?? 0,
+    p50: ltFin(lat.p50 ?? st?.p50_ms) ?? 0,
+    p95: ltFin(lat.p95 ?? st?.p95_ms) ?? 0,
+    p99: ltFin(lat.p99 ?? st?.p99_ms) ?? 0,
+    pg: ltFin(st?.pg_peak_conn ?? st?.pg_peak ?? st?.pg_activity_peak?.peak_total) ?? 0,
+    err: ltFin(st?.errors ?? st?.writers?.errors) ?? 0,
+    skip: ltFin(st?.skipped_batch ?? st?.writers?.skipped_batch) ?? 0,
+  };
+}
+
+// --- 3 inline SVG-графика вкладки «Нагрузка» (Baseline) ---
+function svgBaselineRps(runObj) {
+  const items = getOrderedScenarios(runObj);
+  if (!items.length) return '<div class="empty">Нет данных по сценариям.</div>';
+  const W = 560, rowH = 38, padL = 148, padR = 118, padT = 18, padB = 30;
+  const H = Math.max(150, padT + padB + items.length * rowH);
+  const x0 = padL, x1 = W - padR, y0 = padT, y1 = H - padB;
+  const maxRps = Math.max(0.5, ...items.map(s => ltFin(s.rps) ?? 0));
+  const {top, ticks} = ltNiceTicks(maxRps * 1.15, 4);
+  const sx = v => x0 + (v / (top || 1)) * (x1 - x0);
+
+  const grid = ticks.map(t => {
+    const xx = sx(t).toFixed(1);
+    return `<line x1="${xx}" y1="${y0}" x2="${xx}" y2="${y1}" stroke="var(--line)" stroke-opacity="0.7"/>`
+      + `<text x="${xx}" y="${y1 + 16}" text-anchor="middle" fill="var(--muted)" font-size="10.5">${ltFmtTick(t)}</text>`;
+  }).join("");
+
+  const bars = items.map((s, i) => {
+    const cy = y0 + i * rowH + rowH * 0.5;
+    const rps = ltFin(s.rps) ?? 0;
+    const tps = ltFin(s.trades_per_sec);
+    const bw = Math.max(2, sx(rps) - x0);
+    const lbl = ltScShort(s.id, s.title);
+    const sub = tps != null && tps > 0 ? ` · ${ltShortK(tps)}/с` : "";
+    return `<text x="${x0 - 9}" y="${(cy + 4).toFixed(1)}" text-anchor="end" fill="var(--ink)" font-size="11.5" font-weight="600">${esc(lbl)}</text>`
+      + `<rect x="${x0}" y="${(cy - 11).toFixed(1)}" width="${bw.toFixed(1)}" height="22" rx="4" fill="var(--teal)" fill-opacity="0.88"/>`
+      + `<text x="${(x0 + bw + 7).toFixed(1)}" y="${(cy + 4).toFixed(1)}" fill="var(--navy)" font-size="11" font-weight="700">${ltFmt(rps, 2)} RPS<tspan fill="var(--muted)" font-weight="400">${esc(sub)}</tspan></text>`;
+  }).join("");
+
+  return `<svg class="lt-svg" viewBox="0 0 ${W} ${H}" role="img" aria-label="RPS по сценариям baseline">${grid}${bars}</svg>`;
+}
+
+function svgBaselineLatency(runObj) {
+  const items = getOrderedScenarios(runObj);
+  if (!items.length) return '<div class="empty">Нет данных по задержкам.</div>';
+  const W = 560, rowH = 42, padL = 148, padR = 82, padT = 16, padB = 40;
+  const H = Math.max(165, padT + padB + items.length * rowH);
+  const x0 = padL, x1 = W - padR, y0 = padT, y1 = H - padB;
+  const maxLat = Math.max(10, ...items.map(s => Math.max(ltFin(s.latency_ms?.p95) ?? 0, ltFin(s.latency_ms?.p50) ?? 0)));
+  const {top, ticks} = ltNiceTicks(maxLat * 1.15, 4);
+  const sx = v => x0 + (v / (top || 1)) * (x1 - x0);
+
+  const grid = ticks.map(t => {
+    const xx = sx(t).toFixed(1);
+    return `<line x1="${xx}" y1="${y0}" x2="${xx}" y2="${y1}" stroke="var(--line)" stroke-opacity="0.7"/>`
+      + `<text x="${xx}" y="${y1 + 15}" text-anchor="middle" fill="var(--muted)" font-size="10.5">${ltFmtTick(t)} мс</text>`;
+  }).join("");
+
+  const bars = items.map((s, i) => {
+    const cy = y0 + i * rowH + rowH * 0.5;
+    const p50 = ltFin(s.latency_ms?.p50) ?? 0;
+    const p95 = ltFin(s.latency_ms?.p95) ?? 0;
+    const w50 = Math.max(2, sx(p50) - x0);
+    const w95 = Math.max(2, sx(p95) - x0);
+    const lbl = ltScShort(s.id, s.title);
+    return `<text x="${x0 - 9}" y="${(cy + 4).toFixed(1)}" text-anchor="end" fill="var(--ink)" font-size="11.5" font-weight="600">${esc(lbl)}</text>`
+      + `<rect x="${x0}" y="${(cy - 13).toFixed(1)}" width="${w50.toFixed(1)}" height="11" rx="3" fill="var(--navy)" fill-opacity="0.88"/>`
+      + `<text x="${(x0 + w50 + 6).toFixed(1)}" y="${(cy - 4).toFixed(1)}" fill="var(--navy)" font-size="10" font-weight="700">${ltInt(p50)}</text>`
+      + `<rect x="${x0}" y="${(cy + 1).toFixed(1)}" width="${w95.toFixed(1)}" height="11" rx="3" fill="var(--gold)" fill-opacity="0.9"/>`
+      + `<text x="${(x0 + w95 + 6).toFixed(1)}" y="${(cy + 10).toFixed(1)}" fill="var(--gold)" font-size="10" font-weight="700">${ltInt(p95)}</text>`;
+  }).join("");
+
+  const legend = `<g transform="translate(${x0},${H - 9})" font-size="10.5" fill="var(--muted)">
+    <rect x="0" y="-9" width="12" height="9" rx="2" fill="var(--navy)"/><text x="17" y="0">p50 (медиана, мс)</text>
+    <rect x="135" y="-9" width="12" height="9" rx="2" fill="var(--gold)"/><text x="152" y="0">p95 (95-й перцентиль, мс)</text>
+  </g>`;
+  return `<svg class="lt-svg" viewBox="0 0 ${W} ${H}" role="img" aria-label="Задержки p50 и p95 по сценариям">${grid}${bars}${legend}</svg>`;
+}
+
+function svgBaselineStepUp(sc) {
+  const raw = Array.isArray(sc?.steps) ? sc.steps : [];
+  if (!raw.length) return "";
+  const steps = raw.map(normStep);
+  const n = steps.length;
+  const W = 960, H = 315;
+  const lx0 = 54, lx1 = 424, ly0 = 44, ly1 = 248;
+  const rx0 = 538, rx1 = 928, ry0 = 44, ry1 = 248;
+
+  const rpsTop = ltNiceTicks(Math.max(1, ...steps.map(s => s.rps)) * 1.18, 4);
+  const pgTop = ltNiceTicks(Math.max(4, ...steps.map(s => s.pg)) * 1.18, 4);
+  const latTop = ltNiceTicks(Math.max(20, ...steps.map(s => Math.max(s.p99, s.p95, s.p50))) * 1.15, 4);
+
+  const lx = i => lx0 + (i + 0.5) * (lx1 - lx0) / n;
+  const lyR = v => ly1 - (v / (rpsTop.top || 1)) * (ly1 - ly0);
+  const lyP = v => ly1 - (v / (pgTop.top || 1)) * (ly1 - ly0);
+  const rx = i => n === 1 ? (rx0 + rx1) / 2 : rx0 + 22 + i * (rx1 - rx0 - 44) / (n - 1);
+  const ry = v => ry1 - (v / (latTop.top || 1)) * (ry1 - ry0);
+
+  let peakIdx = 0;
+  steps.forEach((s, i) => { if (s.rps > steps[peakIdx].rps) peakIdx = i; });
+  const bw = Math.min(38, Math.max(18, Math.floor((lx1 - lx0) / n * 0.45)));
+
+  let out = `<svg class="lt-svg" viewBox="0 0 ${W} ${H}" role="img" aria-label="Step-Up конкурентность: RPS, PG peak и p50/p95/p99">
+    <text x="${(lx0 + lx1) / 2}" y="19" text-anchor="middle" fill="var(--navy)" font-size="12.8" font-weight="700">Step-Up: RPS (столбцы) и пик соединений PG (линия)</text>
+    <text x="${(rx0 + rx1) / 2}" y="19" text-anchor="middle" fill="var(--navy)" font-size="12.8" font-weight="700">Step-Up: Задержка p50 / p95 / p99 (мс)</text>
+    <text x="${lx0}" y="35" fill="var(--teal)" font-size="10" font-weight="600">RPS</text>
+    <text x="${lx1}" y="35" text-anchor="end" fill="var(--gold)" font-size="10" font-weight="600">PG peak conn</text>`;
+
+  rpsTop.ticks.forEach(t => {
+    const yy = lyR(t).toFixed(1);
+    out += `<line x1="${lx0}" y1="${yy}" x2="${lx1}" y2="${yy}" stroke="var(--line)" stroke-opacity="0.7"/>`
+      + `<text x="${lx0 - 7}" y="${(lyR(t) + 4).toFixed(1)}" text-anchor="end" fill="var(--muted)" font-size="10">${ltFmtTick(t)}</text>`;
+  });
+  pgTop.ticks.forEach(t => {
+    out += `<text x="${lx1 + 7}" y="${(lyP(t) + 4).toFixed(1)}" text-anchor="start" fill="var(--gold)" font-size="10">${ltFmtTick(t)}</text>`;
+  });
+
+  const barTops = [], rpsLblYs = [];
+  steps.forEach((s, i) => {
+    const cx = lx(i), top = lyR(s.rps);
+    barTops.push(top);
+    const fill = i === peakIdx ? "var(--ok)" : "var(--teal)";
+    out += `<rect x="${(cx - bw / 2).toFixed(1)}" y="${top.toFixed(1)}" width="${bw}" height="${Math.max(2, ly1 - top).toFixed(1)}" rx="4" fill="${fill}" fill-opacity="0.86"/>`;
+    const rY = (ly1 - top >= 26) ? top + 14 : top - 5;
+    rpsLblYs.push(rY);
+    out += `<text x="${cx.toFixed(1)}" y="${rY.toFixed(1)}" text-anchor="middle" fill="${ly1 - top >= 26 ? "#fff" : "var(--navy)"}" font-size="10" font-weight="700">${ltFmt(s.rps, 2)}</text>`;
+    out += `<text x="${cx.toFixed(1)}" y="${ly1 + 17}" text-anchor="middle" fill="var(--ink)" font-size="11" font-weight="600">c=${s.c}</text>`;
+  });
+
+  if (n > 1) {
+    out += `<polyline points="${steps.map((s, i) => `${lx(i).toFixed(1)},${lyP(s.pg).toFixed(1)}`).join(" ")}" fill="none" stroke="var(--gold)" stroke-width="2.4" stroke-linejoin="round"/>`;
+  }
+  steps.forEach((s, i) => {
+    const cx = lx(i), cy = lyP(s.pg);
+    out += `<circle cx="${cx.toFixed(1)}" cy="${cy.toFixed(1)}" r="4" fill="var(--gold)" stroke="var(--card)" stroke-width="1.5"/>`;
+    let tx = cx, ty = cy - 9, anc = "middle";
+    if (Math.abs(ty - rpsLblYs[i]) < 16) {
+      if (cy > barTops[i] + 5) { tx = cx + bw / 2 + 4; ty = cy + 3; anc = "start"; }
+      else ty = Math.min(cy - 10, barTops[i] - 18);
+    }
+    out += `<text x="${tx.toFixed(1)}" y="${ty.toFixed(1)}" text-anchor="${anc}" fill="var(--gold)" font-size="10.5" font-weight="700" paint-order="stroke" stroke="var(--code)" stroke-width="3.5">${ltInt(s.pg)}</text>`;
+  });
+
+  latTop.ticks.forEach(t => {
+    const yy = ry(t).toFixed(1);
+    out += `<line x1="${rx0}" y1="${yy}" x2="${rx1}" y2="${yy}" stroke="var(--line)" stroke-opacity="0.7"/>`
+      + `<text x="${rx0 - 7}" y="${(ry(t) + 4).toFixed(1)}" text-anchor="end" fill="var(--muted)" font-size="10">${ltFmtTick(t)}</text>`;
+  });
+  steps.forEach((s, i) => {
+    const xx = rx(i).toFixed(1);
+    out += `<line x1="${xx}" y1="${ry0}" x2="${xx}" y2="${ry1}" stroke="var(--line)" stroke-dasharray="2 3" stroke-opacity="0.5"/>`
+      + `<text x="${xx}" y="${ry1 + 17}" text-anchor="middle" fill="var(--ink)" font-size="11" font-weight="600">c=${s.c}</text>`;
+  });
+
+  const latSeries = [
+    {k: "p99", col: "var(--bad)", w: 2.1, dash: "5 3"},
+    {k: "p95", col: "var(--gold)", w: 2.3, dash: ""},
+    {k: "p50", col: "var(--navy)", w: 2.7, dash: ""},
+  ];
+  latSeries.forEach(sr => {
+    if (n > 1) {
+      out += `<polyline points="${steps.map((s, i) => `${rx(i).toFixed(1)},${ry(s[sr.k]).toFixed(1)}`).join(" ")}" fill="none" stroke="${sr.col}" stroke-width="${sr.w}" ${sr.dash ? `stroke-dasharray="${sr.dash}"` : ""} stroke-linejoin="round"/>`;
+    }
+    steps.forEach((s, i) => {
+      out += `<circle cx="${rx(i).toFixed(1)}" cy="${ry(s[sr.k]).toFixed(1)}" r="3.6" fill="${sr.col}" stroke="var(--card)" stroke-width="1.3"><title>c=${s.c} · ${sr.k}: ${ltInt(s[sr.k])} мс</title></circle>`;
+    });
+  });
+
+  const last = steps[n - 1], lastX = rx(n - 1);
+  const endLbls = [
+    {y: ry(last.p99), col: "var(--bad)", txt: `p99: ${ltInt(last.p99)}`},
+    {y: ry(last.p95), col: "var(--gold)", txt: `p95: ${ltInt(last.p95)}`},
+    {y: ry(last.p50), col: "var(--navy)", txt: `p50: ${ltInt(last.p50)}`},
+  ].sort((a, b) => a.y - b.y);
+  for (let i = 1; i < endLbls.length; i++) {
+    if (endLbls[i].y - endLbls[i - 1].y < 14) endLbls[i].y = endLbls[i - 1].y + 14;
+  }
+  endLbls.forEach(el => {
+    out += `<text x="${(lastX - 7).toFixed(1)}" y="${Math.min(ry1 - 2, Math.max(ry0 + 10, el.y)).toFixed(1)}" text-anchor="end" fill="${el.col}" font-size="10" font-weight="700" paint-order="stroke" stroke="var(--code)" stroke-width="3">${el.txt}</text>`;
+  });
+
+  out += `<g transform="translate(54,296)" font-size="10.5" fill="var(--muted)">
+    <rect x="0" y="-9" width="12" height="9" rx="2" fill="var(--teal)"/><text x="17" y="0">RPS</text>
+    <rect x="64" y="-9" width="12" height="9" rx="2" fill="var(--ok)"/><text x="81" y="0">Пик RPS</text>
+    <line x1="152" y1="-4" x2="170" y2="-4" stroke="var(--gold)" stroke-width="2.4"/><text x="176" y="0">PG peak conn</text>
+    <line x1="484" y1="-4" x2="502" y2="-4" stroke="var(--navy)" stroke-width="2.7"/><text x="508" y="0">p50</text>
+    <line x1="550" y1="-4" x2="568" y2="-4" stroke="var(--gold)" stroke-width="2.3"/><text x="574" y="0">p95</text>
+    <line x1="616" y1="-4" x2="634" y2="-4" stroke="var(--bad)" stroke-width="2.1" stroke-dasharray="5 3"/><text x="640" y="0">p99 (мс)</text>
+  </g></svg>`;
+  return out;
+}
+
+// --- 3 парных inline SVG-графика «До (baseline) vs После (optimized)» ---
+function resolveComparison(baseRun, optRun, rawCmp) {
+  if (!baseRun || !optRun) return null;
+  const scCmp = {};
+  const bMap = baseRun.scenarios || {}, oMap = optRun.scenarios || {};
+  const ids = LT_SCENARIO_ORDER.filter(k => bMap[k] && oMap[k]);
+  Object.keys(oMap).forEach(k => { if (bMap[k] && !ids.includes(k)) ids.push(k); });
+  ids.forEach(id => {
+    const r = rawCmp?.scenarios?.[id] || {};
+    const b = bMap[id] || {}, o = oMap[id] || {};
+    const bRps = ltFin(r.baseline_rps ?? b.rps), oRps = ltFin(r.optimized_rps ?? o.rps);
+    const b50 = ltFin(r.baseline_p50_ms ?? b.latency_ms?.p50), o50 = ltFin(r.optimized_p50_ms ?? o.latency_ms?.p50);
+    const b95 = ltFin(r.baseline_p95_ms ?? b.latency_ms?.p95), o95 = ltFin(r.optimized_p95_ms ?? o.latency_ms?.p95);
+    scCmp[id] = {
+      id,
+      title: o.title || b.title || ltScShort(id),
+      baseline_rps: bRps, optimized_rps: oRps,
+      rps_speedup_x: ltFin(r.rps_speedup_x) ?? (bRps > 0 && oRps != null ? oRps / bRps : null),
+      baseline_p50_ms: b50, optimized_p50_ms: o50,
+      p50_speedup_x: ltFin(r.p50_speedup_x) ?? (o50 > 0 && b50 != null ? b50 / o50 : null),
+      baseline_p95_ms: b95, optimized_p95_ms: o95,
+      p95_speedup_x: ltFin(r.p95_speedup_x) ?? (o95 > 0 && b95 != null ? b95 / o95 : null),
+      baseline_trades_s: ltFin(r.baseline_trades_s ?? b.trades_per_sec),
+      optimized_trades_s: ltFin(r.optimized_trades_s ?? o.trades_per_sec),
+      baseline_pg_peak: ltFin(r.baseline_pg_peak ?? b.pg_peak_conn),
+      optimized_pg_peak: ltFin(r.optimized_pg_peak ?? o.pg_peak_conn),
+      baseline_ch_q: ltFin(r.baseline_ch_q ?? b.ch_queries_per_req),
+      optimized_ch_q: ltFin(r.optimized_ch_q ?? o.ch_queries_per_req),
+    };
+  });
+  const bOv = ltFin(baseRun.overall_rps), oOv = ltFin(optRun.overall_rps);
+  const p95Reds = Object.values(scCmp).filter(x => x.baseline_p95_ms > 0 && x.optimized_p95_ms != null)
+    .map(x => (1 - x.optimized_p95_ms / x.baseline_p95_ms) * 100);
+  const bPgMax = Math.max(0, ...Object.values(scCmp).map(x => x.baseline_pg_peak ?? 0));
+  const oPgMax = Math.max(0, ...Object.values(scCmp).map(x => x.optimized_pg_peak ?? 0));
+  return {
+    overall_rps_x: ltFin(rawCmp?.overall_rps_x) ?? (bOv > 0 && oOv != null ? oOv / bOv : null),
+    avg_p95_reduction_pct: ltFin(rawCmp?.avg_p95_reduction_pct) ?? (p95Reds.length ? p95Reds.reduce((a, x) => a + x, 0) / p95Reds.length : null),
+    pg_peak_reduction_pct: ltFin(rawCmp?.pg_peak_reduction_pct) ?? (bPgMax > 0 ? (1 - oPgMax / bPgMax) * 100 : null),
+    bPgMax, oPgMax,
+    scenarios: scCmp,
+    ids,
+  };
+}
+
+function svgCompareRps(cmp) {
+  const rows = cmp.ids.map(id => cmp.scenarios[id]);
+  if (!rows.length) return '<div class="empty">Нет общих сценариев для сравнения RPS.</div>';
+  const W = 560, rowH = 46, padL = 148, padR = 128, padT = 16, padB = 42;
+  const H = Math.max(175, padT + padB + rows.length * rowH);
+  const x0 = padL, x1 = W - padR, y0 = padT, y1 = H - padB;
+  const maxVal = Math.max(0.5, ...rows.map(r => Math.max(r.baseline_rps ?? 0, r.optimized_rps ?? 0)));
+  const {top, ticks} = ltNiceTicks(maxVal * 1.15, 4);
+  const sx = v => x0 + (v / (top || 1)) * (x1 - x0);
+
+  const grid = ticks.map(t => {
+    const xx = sx(t).toFixed(1);
+    return `<line x1="${xx}" y1="${y0}" x2="${xx}" y2="${y1}" stroke="var(--line)" stroke-opacity="0.7"/>`
+      + `<text x="${xx}" y="${y1 + 15}" text-anchor="middle" fill="var(--muted)" font-size="10.5">${ltFmtTick(t)}</text>`;
+  }).join("");
+
+  const bars = rows.map((r, i) => {
+    const cy = y0 + i * rowH + rowH * 0.5;
+    const wb = Math.max(2, sx(r.baseline_rps ?? 0) - x0);
+    const wo = Math.max(2, sx(r.optimized_rps ?? 0) - x0);
+    const sp = r.rps_speedup_x != null ? ` ×${ltFmt(r.rps_speedup_x, 2)}` : "";
+    const spCol = (r.rps_speedup_x ?? 1) >= 1.05 ? "var(--ok)" : "var(--muted)";
+    return `<text x="${x0 - 9}" y="${(cy + 4).toFixed(1)}" text-anchor="end" fill="var(--ink)" font-size="11.5" font-weight="600">${esc(ltScShort(r.id, r.title))}</text>`
+      + `<rect x="${x0}" y="${(cy - 14).toFixed(1)}" width="${wb.toFixed(1)}" height="11" rx="3" fill="var(--gold)" fill-opacity="0.78"/>`
+      + `<text x="${(x0 + wb + 6).toFixed(1)}" y="${(cy - 5).toFixed(1)}" fill="var(--muted)" font-size="10">${ltFmt(r.baseline_rps, 2)} RPS</text>`
+      + `<rect x="${x0}" y="${(cy + 1).toFixed(1)}" width="${wo.toFixed(1)}" height="13" rx="3" fill="var(--ok)" fill-opacity="0.9"/>`
+      + `<text x="${(x0 + wo + 6).toFixed(1)}" y="${(cy + 11).toFixed(1)}" fill="var(--navy)" font-size="10.8" font-weight="700">${ltFmt(r.optimized_rps, 2)}<tspan fill="${spCol}">${esc(sp)}</tspan></text>`;
+  }).join("");
+
+  const legend = `<g transform="translate(${x0},${H - 9})" font-size="10.5" fill="var(--muted)">
+    <rect x="0" y="-9" width="12" height="9" rx="2" fill="var(--gold)" fill-opacity="0.8"/><text x="17" y="0">До (baseline)</text>
+    <rect x="115" y="-9" width="12" height="9" rx="2" fill="var(--ok)"/><text x="132" y="0">После (optimized, выше = лучше)</text>
+  </g>`;
+  return `<svg class="lt-svg" viewBox="0 0 ${W} ${H}" role="img" aria-label="Сравнение RPS: До vs После">${grid}${bars}${legend}</svg>`;
+}
+
+function svgCompareP95(cmp) {
+  const rows = cmp.ids.map(id => cmp.scenarios[id]);
+  if (!rows.length) return '<div class="empty">Нет общих сценариев для сравнения p95.</div>';
+  const W = 560, rowH = 46, padL = 148, padR = 122, padT = 16, padB = 42;
+  const H = Math.max(175, padT + padB + rows.length * rowH);
+  const x0 = padL, x1 = W - padR, y0 = padT, y1 = H - padB;
+  const maxVal = Math.max(10, ...rows.map(r => Math.max(r.baseline_p95_ms ?? 0, r.optimized_p95_ms ?? 0)));
+  const {top, ticks} = ltNiceTicks(maxVal * 1.15, 4);
+  const sx = v => x0 + (v / (top || 1)) * (x1 - x0);
+
+  const grid = ticks.map(t => {
+    const xx = sx(t).toFixed(1);
+    return `<line x1="${xx}" y1="${y0}" x2="${xx}" y2="${y1}" stroke="var(--line)" stroke-opacity="0.7"/>`
+      + `<text x="${xx}" y="${y1 + 15}" text-anchor="middle" fill="var(--muted)" font-size="10.5">${ltFmtTick(t)} мс</text>`;
+  }).join("");
+
+  const bars = rows.map((r, i) => {
+    const cy = y0 + i * rowH + rowH * 0.5;
+    const wb = Math.max(2, sx(r.baseline_p95_ms ?? 0) - x0);
+    const wo = Math.max(2, sx(r.optimized_p95_ms ?? 0) - x0);
+    const red = r.baseline_p95_ms > 0 && r.optimized_p95_ms != null ? (1 - r.optimized_p95_ms / r.baseline_p95_ms) * 100 : null;
+    const redTxt = red != null ? ` (${red >= 0 ? "-" : "+"}${Math.abs(red).toFixed(0)}%)` : "";
+    const redCol = red != null && red >= 5 ? "var(--ok)" : "var(--muted)";
+    return `<text x="${x0 - 9}" y="${(cy + 4).toFixed(1)}" text-anchor="end" fill="var(--ink)" font-size="11.5" font-weight="600">${esc(ltScShort(r.id, r.title))}</text>`
+      + `<rect x="${x0}" y="${(cy - 14).toFixed(1)}" width="${wb.toFixed(1)}" height="11" rx="3" fill="var(--bad)" fill-opacity="0.78"/>`
+      + `<text x="${(x0 + wb + 6).toFixed(1)}" y="${(cy - 5).toFixed(1)}" fill="var(--muted)" font-size="10">${ltInt(r.baseline_p95_ms)} мс</text>`
+      + `<rect x="${x0}" y="${(cy + 1).toFixed(1)}" width="${wo.toFixed(1)}" height="13" rx="3" fill="var(--teal)" fill-opacity="0.92"/>`
+      + `<text x="${(x0 + wo + 6).toFixed(1)}" y="${(cy + 11).toFixed(1)}" fill="var(--navy)" font-size="10.8" font-weight="700">${ltInt(r.optimized_p95_ms)} мс<tspan fill="${redCol}">${esc(redTxt)}</tspan></text>`;
+  }).join("");
+
+  const legend = `<g transform="translate(${x0},${H - 9})" font-size="10.5" fill="var(--muted)">
+    <rect x="0" y="-9" width="12" height="9" rx="2" fill="var(--bad)" fill-opacity="0.8"/><text x="17" y="0">До (baseline p95)</text>
+    <rect x="135" y="-9" width="12" height="9" rx="2" fill="var(--teal)"/><text x="152" y="0">После (optimized, ниже = лучше)</text>
+  </g>`;
+  return `<svg class="lt-svg" viewBox="0 0 ${W} ${H}" role="img" aria-label="Сравнение p95 latency: До vs После">${grid}${bars}${legend}</svg>`;
+}
+
+function svgCompareStepUp(baseSc, optSc) {
+  const bSteps = (Array.isArray(baseSc?.steps) ? baseSc.steps : []).map(normStep);
+  const oSteps = (Array.isArray(optSc?.steps) ? optSc.steps : []).map(normStep);
+  if (!bSteps.length && !oSteps.length) return "";
+  const cs = [...new Set([...bSteps.map(s => s.c), ...oSteps.map(s => s.c)])].sort((a, b) => a - b);
+  const n = cs.length;
+  const W = 960, H = 315;
+  const lx0 = 56, lx1 = 442, ly0 = 46, ly1 = 248;
+  const rx0 = 538, rx1 = 926, ry0 = 46, ry1 = 248;
+
+  const rpsTop = ltNiceTicks(Math.max(1, ...bSteps.map(s => s.rps), ...oSteps.map(s => s.rps)) * 1.18, 4);
+  const latTop = ltNiceTicks(Math.max(20, ...bSteps.map(s => s.p95), ...oSteps.map(s => s.p95)) * 1.16, 4);
+  const posX = (x0, x1, c) => {
+    const idx = cs.indexOf(c);
+    return n === 1 ? (x0 + x1) / 2 : x0 + 22 + idx * (x1 - x0 - 44) / (n - 1);
+  };
+  const ly = v => ly1 - (v / (rpsTop.top || 1)) * (ly1 - ly0);
+  const ry = v => ry1 - (v / (latTop.top || 1)) * (ry1 - ry0);
+
+  const bPgMax = bSteps.length ? Math.max(...bSteps.map(s => s.pg)) : null;
+  const oPgMax = oSteps.length ? Math.max(...oSteps.map(s => s.pg)) : null;
+  const pgNote = bPgMax != null && oPgMax != null ? `PG peak: До ${ltInt(bPgMax)} → После ${ltInt(oPgMax)}` : "";
+
+  let out = `<svg class="lt-svg" viewBox="0 0 ${W} ${H}" role="img" aria-label="Step-Up кривая До vs После: RPS и p95">
+    <text x="${(lx0 + lx1) / 2}" y="19" text-anchor="middle" fill="var(--navy)" font-size="12.8" font-weight="700">Step-Up RPS(c): До vs После (выше = лучше)</text>
+    <text x="${(rx0 + rx1) / 2}" y="19" text-anchor="middle" fill="var(--navy)" font-size="12.8" font-weight="700">Step-Up p95(c), мс: До vs После (ниже = лучше)</text>
+    ${pgNote ? `<text x="${lx1}" y="36" text-anchor="end" fill="var(--ok)" font-size="10.5" font-weight="700">${esc(pgNote)}</text>` : ""}`;
+
+  rpsTop.ticks.forEach(t => {
+    const yy = ly(t).toFixed(1);
+    out += `<line x1="${lx0}" y1="${yy}" x2="${lx1}" y2="${yy}" stroke="var(--line)" stroke-opacity="0.7"/>`
+      + `<text x="${lx0 - 7}" y="${(ly(t) + 4).toFixed(1)}" text-anchor="end" fill="var(--muted)" font-size="10">${ltFmtTick(t)}</text>`;
+  });
+  latTop.ticks.forEach(t => {
+    const yy = ry(t).toFixed(1);
+    out += `<line x1="${rx0}" y1="${yy}" x2="${rx1}" y2="${yy}" stroke="var(--line)" stroke-opacity="0.7"/>`
+      + `<text x="${rx0 - 7}" y="${(ry(t) + 4).toFixed(1)}" text-anchor="end" fill="var(--muted)" font-size="10">${ltFmtTick(t)}</text>`;
+  });
+  cs.forEach(c => {
+    const xl = posX(lx0, lx1, c).toFixed(1), xr = posX(rx0, rx1, c).toFixed(1);
+    out += `<line x1="${xl}" y1="${ly0}" x2="${xl}" y2="${ly1}" stroke="var(--line)" stroke-dasharray="2 3" stroke-opacity="0.5"/>`
+      + `<text x="${xl}" y="${ly1 + 17}" text-anchor="middle" fill="var(--ink)" font-size="11" font-weight="600">c=${c}</text>`
+      + `<line x1="${xr}" y1="${ry0}" x2="${xr}" y2="${ry1}" stroke="var(--line)" stroke-dasharray="2 3" stroke-opacity="0.5"/>`
+      + `<text x="${xr}" y="${ry1 + 17}" text-anchor="middle" fill="var(--ink)" font-size="11" font-weight="600">c=${c}</text>`;
+  });
+
+  // RPS линии
+  if (oSteps.length > 1) {
+    const area = `${posX(lx0, lx1, oSteps[0].c).toFixed(1)},${ly1} `
+      + oSteps.map(s => `${posX(lx0, lx1, s.c).toFixed(1)},${ly(s.rps).toFixed(1)}`).join(" ")
+      + ` ${posX(lx0, lx1, oSteps[oSteps.length - 1].c).toFixed(1)},${ly1}`;
+    out += `<polygon points="${area}" fill="var(--ok)" fill-opacity="0.11"/>`;
+    out += `<polyline points="${oSteps.map(s => `${posX(lx0, lx1, s.c).toFixed(1)},${ly(s.rps).toFixed(1)}`).join(" ")}" fill="none" stroke="var(--ok)" stroke-width="2.8" stroke-linejoin="round"/>`;
+  }
+  if (bSteps.length > 1) {
+    out += `<polyline points="${bSteps.map(s => `${posX(lx0, lx1, s.c).toFixed(1)},${ly(s.rps).toFixed(1)}`).join(" ")}" fill="none" stroke="var(--gold)" stroke-width="2.3" stroke-dasharray="6 4" stroke-linejoin="round"/>`;
+  }
+  bSteps.forEach(s => {
+    out += `<circle cx="${posX(lx0, lx1, s.c).toFixed(1)}" cy="${ly(s.rps).toFixed(1)}" r="3.8" fill="var(--gold)" stroke="var(--card)" stroke-width="1.4"><title>Baseline c=${s.c}: ${ltFmt(s.rps, 2)} RPS, PG=${ltInt(s.pg)}</title></circle>`;
+  });
+  oSteps.forEach(s => {
+    const cx = posX(lx0, lx1, s.c), cy = ly(s.rps);
+    out += `<circle cx="${cx.toFixed(1)}" cy="${cy.toFixed(1)}" r="4.2" fill="var(--ok)" stroke="var(--card)" stroke-width="1.5"><title>Optimized c=${s.c}: ${ltFmt(s.rps, 2)} RPS, PG=${ltInt(s.pg)}</title></circle>`
+      + `<text x="${cx.toFixed(1)}" y="${Math.max(ly0 + 11, cy - 9).toFixed(1)}" text-anchor="middle" fill="var(--ok)" font-size="10" font-weight="700" paint-order="stroke" stroke="var(--code)" stroke-width="3">${ltFmt(s.rps, 1)}</text>`;
+  });
+  if (bSteps.length) {
+    const bl = bSteps[bSteps.length - 1], bx = posX(lx0, lx1, bl.c), byB = ly(bl.rps);
+    const byLbl = byB > ly1 - 18 ? byB - 7 : byB + 14;
+    out += `<text x="${(bx - 8).toFixed(1)}" y="${byLbl.toFixed(1)}" text-anchor="end" fill="var(--gold)" font-size="10" font-weight="700" paint-order="stroke" stroke="var(--code)" stroke-width="3">До: ${ltFmt(bl.rps, 1)}</text>`;
+  }
+
+  // p95 линии
+  if (bSteps.length > 1) {
+    out += `<polyline points="${bSteps.map(s => `${posX(rx0, rx1, s.c).toFixed(1)},${ry(s.p95).toFixed(1)}`).join(" ")}" fill="none" stroke="var(--bad)" stroke-width="2.3" stroke-dasharray="6 4" stroke-linejoin="round"/>`;
+  }
+  if (oSteps.length > 1) {
+    out += `<polyline points="${oSteps.map(s => `${posX(rx0, rx1, s.c).toFixed(1)},${ry(s.p95).toFixed(1)}`).join(" ")}" fill="none" stroke="var(--teal)" stroke-width="2.8" stroke-linejoin="round"/>`;
+  }
+  bSteps.forEach(s => {
+    const cx = posX(rx0, rx1, s.c), cy = ry(s.p95);
+    out += `<circle cx="${cx.toFixed(1)}" cy="${cy.toFixed(1)}" r="3.8" fill="var(--bad)" stroke="var(--card)" stroke-width="1.4"><title>Baseline c=${s.c}: p95 ${ltInt(s.p95)} мс</title></circle>`;
+  });
+  oSteps.forEach(s => {
+    const cx = posX(rx0, rx1, s.c), cy = ry(s.p95);
+    const ty = cy > ry1 - 22 ? cy - 9 : cy + 15;
+    out += `<circle cx="${cx.toFixed(1)}" cy="${cy.toFixed(1)}" r="4.2" fill="var(--teal)" stroke="var(--card)" stroke-width="1.5"><title>Optimized c=${s.c}: p95 ${ltInt(s.p95)} мс</title></circle>`
+      + `<text x="${cx.toFixed(1)}" y="${ty.toFixed(1)}" text-anchor="middle" fill="var(--teal)" font-size="10" font-weight="700" paint-order="stroke" stroke="var(--code)" stroke-width="3">${ltInt(s.p95)}</text>`;
+  });
+  if (bSteps.length) {
+    const bl = bSteps[bSteps.length - 1], bx = posX(rx0, rx1, bl.c), byB = ry(bl.p95);
+    out += `<text x="${(bx - 8).toFixed(1)}" y="${Math.max(ry0 + 11, byB - 8).toFixed(1)}" text-anchor="end" fill="var(--bad)" font-size="10" font-weight="700" paint-order="stroke" stroke="var(--code)" stroke-width="3">До: ${ltInt(bl.p95)} мс</text>`;
+  }
+
+  out += `<g transform="translate(56,296)" font-size="10.5" fill="var(--muted)">
+    <line x1="0" y1="-4" x2="20" y2="-4" stroke="var(--gold)" stroke-width="2.3" stroke-dasharray="6 4"/><text x="26" y="0">Baseline RPS (До)</text>
+    <line x1="158" y1="-4" x2="178" y2="-4" stroke="var(--ok)" stroke-width="2.8"/><text x="184" y="0">Optimized RPS (После)</text>
+    <line x1="482" y1="-4" x2="502" y2="-4" stroke="var(--bad)" stroke-width="2.3" stroke-dasharray="6 4"/><text x="508" y="0">Baseline p95 (До)</text>
+    <line x1="636" y1="-4" x2="656" y2="-4" stroke="var(--teal)" stroke-width="2.8"/><text x="662" y="0">Optimized p95 (После, мс)</text>
+  </g></svg>`;
+  return out;
+}
+
+// --- Рендер результатов вкладки «Нагрузка» (Baseline) ---
+function renderSingleRunHtml(runObj, label) {
+  const items = getOrderedScenarios(runObj);
+  const maxP95 = items.length ? Math.max(...items.map(s => ltFin(s.latency_ms?.p95) ?? 0)) : null;
+  const maxPg = items.length ? Math.max(...items.map(s => ltFin(s.pg_peak_conn) ?? 0)) : null;
+  const errs = ltFin(runObj.total_errors) ?? 0;
+  const skips = ltFin(runObj.total_skipped_batch) ?? 0;
+  const stressSc = runObj.scenarios?.concurrency_stress;
+  const stepSvg = stressSc?.steps?.length ? svgBaselineStepUp(stressSc) : "";
+
+  const rowsHtml = items.map(s => {
+    const lat = s.latency_ms || {};
+    const eCls = (ltFin(s.errors) ?? 0) > 0 || (ltFin(s.skipped_batch) ?? 0) > 0 ? "bad" : "ok";
+    return `<tr>
+      <td><b>${esc(s.title || ltScShort(s.id))}</b><br><small class="mut"><code>${esc(s.id)}</code> · ${ltFmt(s.duration_s, 1)} с</small></td>
+      <td class="num">${ltInt(s.ok)} / ${ltInt(s.requests)}</td>
+      <td class="num"><b>${ltFmt(s.rps, 2)}</b></td>
+      <td class="num">${(ltFin(s.trades_per_sec) ?? 0) > 0 ? ltFmt(s.trades_per_sec, 1) : "—"}</td>
+      <td class="num">${ltFmt(lat.p50, 1)}</td>
+      <td class="num"><b>${ltFmt(lat.p95, 1)}</b></td>
+      <td class="num">${ltFmt(lat.p99, 1)}</td>
+      <td class="num">${s.ch_queries_per_req != null ? ltFmt(s.ch_queries_per_req, 1) : "—"}</td>
+      <td class="num">${s.pg_peak_conn != null ? ltInt(s.pg_peak_conn) : "—"}</td>
+      <td class="num ${eCls}">${ltInt(s.errors)} / ${ltInt(s.skipped_batch)}</td>
+    </tr>`;
+  }).join("");
+
+  // Разбивка breakdown для analytics_summary и mixed_realtime
+  const bdCards = items.filter(s => s.breakdown && Object.keys(s.breakdown).length).map(s => {
+    const bRows = Object.entries(s.breakdown).map(([op, info]) => {
+      const lat = info?.latency_ms || {};
+      const cnt = info?.requests ?? info?.count;
+      const ok = info?.ok ?? cnt;
+      const err = info?.errors ?? 0;
+      const p50 = lat.p50 ?? info?.p50_ms;
+      const p95 = lat.p95 ?? info?.p95_ms;
+      return `<tr><td><code>${esc(op)}</code></td><td class="num">${ltInt(ok)}/${ltInt(cnt)}</td><td class="num">${ltFmt(info?.rps, 2)}</td><td class="num">${ltFmt(p50, 1)}</td><td class="num"><b>${ltFmt(p95, 1)}</b></td><td class="num ${err > 0 ? "bad" : "ok"}">${ltInt(err)}</td></tr>`;
+    }).join("");
+    return `<div class="lt-chart-card"><h3>Детализация: ${esc(s.title || ltScShort(s.id))}</h3>
+      <div class="grid" style="max-height:none"><table><tr><th>Операция</th><th>OK/Всего</th><th>RPS</th><th>p50, мс</th><th>p95, мс</th><th>Ошибки</th></tr>${bRows}</table></div></div>`;
+  }).join("");
+
+  return `<div class="card">
+    <div class="toolbar" style="margin-bottom:6px">
+      <h3 style="margin:0;color:var(--navy)">Результаты прогона: ${esc(label)}</h3>
+      <span class="pill mut">пресет: ${esc(runObj.preset || "quick")}</span>
+      <span class="pill mut">${ltFmt(runObj.elapsed_s, 1)} с</span>
+      ${runObj.finished_at ? `<span class="mut" style="margin-left:auto;font-size:12.5px">завершён ${esc(dtPretty(runObj.finished_at))}</span>` : ""}
+    </div>
+    <div class="metrics">
+      <div class="metric kpi-accent"><small>Общий RPS</small><b class="num">${ltFmt(runObj.overall_rps, 2)}</b><span class="kpi-sub">запросов / сек</span></div>
+      <div class="metric kpi-accent"><small>Обработано сделок</small><b class="num">${ltInt(runObj.total_trades_processed)}</b><span class="kpi-sub">в сессии 20990103</span></div>
+      <div class="metric kpi-accent"><small>Всего HTTP-запросов</small><b class="num">${ltInt(runObj.total_requests)}</b><span class="kpi-sub">сценариев: ${items.length}</span></div>
+      <div class="metric kpi-accent kpi-gold"><small>Макс. задержка p95</small><b class="num">${ltFmt(maxP95, 1)} мс</b><span class="kpi-sub">худший сценарий</span></div>
+      <div class="metric kpi-accent kpi-bad"><small>Пик соединений PG</small><b class="num">${ltInt(maxPg)}</b><span class="kpi-sub">pg_stat_activity</span></div>
+      <div class="metric kpi-accent ${errs + skips === 0 ? "kpi-ok" : "kpi-bad"}"><small>Ошибки / skipped_batch</small><b class="num ${errs + skips === 0 ? "ok" : "bad"}">${ltInt(errs)} / ${ltInt(skips)}</b><span class="kpi-sub">${errs + skips === 0 ? "без потерь" : "есть сбои/коллизии"}</span></div>
+    </div>
+    <div class="lt-charts-2">
+      <div class="lt-chart-card"><h3>1. Пропускная способность (RPS по сценариям)</h3>${svgBaselineRps(runObj)}</div>
+      <div class="lt-chart-card"><h3>2. Задержки p50 и p95 по сценариям (мс)</h3>${svgBaselineLatency(runObj)}</div>
+    </div>
+    ${stepSvg ? `<div class="lt-chart-card" style="margin:14px 0"><h3>3. Стресс конкурентности Step-Up (RPS, PG peak, p50/p95/p99)</h3>${stepSvg}</div>` : ""}
+    <h3 style="margin:14px 0 8px">Сводная таблица сценариев</h3>
+    <div class="grid" style="max-height:none">
+      <table>
+        <tr><th>Сценарий</th><th>OK / Запр.</th><th>RPS</th><th>Сделок/с</th><th>p50, мс</th><th>p95, мс</th><th>p99, мс</th><th>CH запр/req</th><th>PG peak</th><th>Err / Skip</th></tr>
+        ${rowsHtml}
+      </table>
+    </div>
+    ${bdCards ? `<div class="bd-grid">${bdCards}</div>` : ""}
+  </div>`;
+}
+
+function renderBaselineResults() {
+  const out = $("#ltResults");
+  const runObj = ltState?.last_baseline;
+  if (!runObj || !runObj.scenarios || !Object.keys(runObj.scenarios).length) {
+    out.innerHTML = '<div class="card"><div class="empty">Baseline-прогон ещё не выполнялся. Выберите сценарии выше и нажмите <b>«▶ Запустить baseline-нагрузку»</b>.</div></div>';
+    return;
+  }
+  out.innerHTML = renderSingleRunHtml(runObj, "Baseline (до оптимизации)");
+}
+
+// --- Рендер каталога 8 оптимизаций и сравнения До/После ---
+function renderOptCatalog() {
+  const wrap = $("#optCatalog");
+  const list = Array.isArray(ltState?.optimizations) ? ltState.optimizations : [];
+  if (!list.length) {
+    wrap.innerHTML = '<div class="empty">Каталог оптимизаций недоступен.</div>';
+    return;
+  }
+  wrap.innerHTML = list.map((o, idx) => {
+    const targets = Array.isArray(o.target_scenarios) ? o.target_scenarios : (o.target_scenarios ? [o.target_scenarios] : []);
+    const tags = targets.map(t => `<span class="tag tag-twin">${esc(ltScShort(t))}</span>`).join("");
+    const files = Array.isArray(o.files) ? o.files.join(", ") : String(o.files || "");
+    return `<div class="opt-card">
+      <div class="opt-head">
+        <span class="opt-num">${idx + 1}</span>
+        <span class="opt-title">${esc(o.title || o.id)}</span>
+      </div>
+      ${tags ? `<div style="display:flex;flex-wrap:wrap;gap:4px">${tags}</div>` : ""}
+      <div class="opt-ba">
+        <div class="opt-before"><b class="bad">Было:</b> ${esc(o.before || "—")}</div>
+        <div class="opt-after"><b class="ok">Стало:</b> ${esc(o.after || "—")}</div>
+      </div>
+      <div class="opt-foot">
+        ${files ? `<code>${esc(files)}</code>` : "<span></span>"}
+        ${o.expected_impact ? `<span class="pill ok">${esc(o.expected_impact)}</span>` : ""}
+      </div>
+    </div>`;
+  }).join("");
+}
+
+function renderOptResults() {
+  const out = $("#optResults");
+  const baseRun = ltState?.last_baseline;
+  const optRun = ltState?.last_optimized;
+  if (!optRun || !optRun.scenarios || !Object.keys(optRun.scenarios).length) {
+    const hint = baseRun ? "Baseline уже сохранён — нажмите <b>«▶ Запустить оптимизированную нагрузку»</b> или <b>«⚡ Парный прогон»</b> для сравнения До/После."
+      : "Нажмите <b>«⚡ Парный прогон: Baseline → Оптимизация»</b>, чтобы наглядно измерить ускорение на одних и тех же данных.";
+    out.innerHTML = `<div class="card"><div class="empty">${hint}</div></div>`;
+    return;
+  }
+  if (!baseRun || !baseRun.scenarios || !Object.keys(baseRun.scenarios).length) {
+    out.innerHTML = `<div class="notice">Оптимизированный прогон готов. Чтобы увидеть графики и таблицу «До vs После», запустите <b>Baseline</b> во вкладке «Нагрузка» или нажмите <b>«⚡ Парный прогон»</b>.</div>`
+      + renderSingleRunHtml(optRun, "Optimized (после оптимизации)");
+    return;
+  }
+
+  const cmp = resolveComparison(baseRun, optRun, ltState?.comparison);
+  if (!cmp || !cmp.ids.length) {
+    out.innerHTML = `<div class="notice">У сохранённых прогонов Baseline и Оптимизация нет общих сценариев. Запустите <b>«⚡ Парный прогон: Baseline → Оптимизация»</b> или те же сценарии в обоих режимах.</div>`
+      + renderSingleRunHtml(optRun, "Optimized (после оптимизации)");
+    return;
+  }
+  const scTw = cmp.scenarios.twins_storm, scAn = cmp.scenarios.analytics_summary, scIn = cmp.scenarios.ingest_volume;
+  const stepCmpSvg = svgCompareStepUp(baseRun.scenarios?.concurrency_stress, optRun.scenarios?.concurrency_stress);
+
+  const fmtPctDelta = pctVal => {
+    if (pctVal == null) return "—";
+    return (pctVal >= 0 ? "−" : "+") + Math.abs(pctVal).toFixed(1) + "%";
+  };
+  const fmtX = x => x == null ? "—" : "×" + ltFmt(x, 2);
+
+  const cmpRows = cmp.ids.map(id => {
+    const r = cmp.scenarios[id];
+    const rpsCls = (r.rps_speedup_x ?? 1) >= 1.1 ? "ok" : "mut";
+    const p95Cls = (r.p95_speedup_x ?? 1) >= 1.1 ? "ok" : "mut";
+    return `<tr>
+      <td><b>${esc(r.title)}</b><br><small class="mut"><code>${esc(id)}</code></small></td>
+      <td class="num">${ltFmt(r.baseline_rps, 2)} → <b>${ltFmt(r.optimized_rps, 2)}</b> <span class="pill ${rpsCls}">${fmtX(r.rps_speedup_x)}</span></td>
+      <td class="num">${ltFmt(r.baseline_p50_ms, 1)} → <b>${ltFmt(r.optimized_p50_ms, 1)}</b> <small class="ok">${fmtX(r.p50_speedup_x)}</small></td>
+      <td class="num">${ltFmt(r.baseline_p95_ms, 1)} → <b>${ltFmt(r.optimized_p95_ms, 1)}</b> <span class="pill ${p95Cls}">${fmtX(r.p95_speedup_x)}</span></td>
+      <td class="num">${r.baseline_trades_s > 0 || r.optimized_trades_s > 0 ? `${ltFmt(r.baseline_trades_s, 0)} → <b>${ltFmt(r.optimized_trades_s, 0)}</b>` : "—"}</td>
+      <td class="num">${r.baseline_ch_q != null || r.optimized_ch_q != null ? `${ltFmt(r.baseline_ch_q, 1)} → <b>${ltFmt(r.optimized_ch_q, 1)}</b>` : "—"}</td>
+      <td class="num">${r.baseline_pg_peak != null || r.optimized_pg_peak != null ? `${ltInt(r.baseline_pg_peak)} → <b>${ltInt(r.optimized_pg_peak)}</b>` : "—"}</td>
+    </tr>`;
+  }).join("");
+
+  out.innerHTML = `<div class="card">
+    <div class="toolbar" style="margin-bottom:6px">
+      <h2 style="margin:0;color:var(--navy)">Сравнение: Baseline (До) vs Оптимизация (После)</h2>
+      <span class="pill ok">Сценариев сравнено: ${cmp.ids.length}</span>
+    </div>
+    <div class="metrics">
+      <div class="metric kpi-accent kpi-ok"><small>Общее ускорение RPS</small><b class="ok num">${fmtX(cmp.overall_rps_x)}</b><span class="kpi-sub">${ltFmt(baseRun.overall_rps, 2)} → ${ltFmt(optRun.overall_rps, 2)} RPS</span></div>
+      <div class="metric kpi-accent kpi-ok"><small>Снижение задержки p95</small><b class="ok num">${fmtPctDelta(cmp.avg_p95_reduction_pct)}</b><span class="kpi-sub">в среднем по сценариям</span></div>
+      <div class="metric kpi-accent kpi-ok"><small>Снижение пика PG conn</small><b class="ok num">${fmtPctDelta(cmp.pg_peak_reduction_pct)}</b><span class="kpi-sub">${ltInt(cmp.bPgMax)} → ${ltInt(cmp.oPgMax)} соединений</span></div>
+      ${scTw ? `<div class="metric kpi-accent kpi-ok"><small>Ускорение «Двойников»</small><b class="ok num">${fmtX(scTw.rps_speedup_x)}</b><span class="kpi-sub">p95: ${ltInt(scTw.baseline_p95_ms)} → ${ltInt(scTw.optimized_p95_ms)} мс</span></div>` : ""}
+      ${scAn ? `<div class="metric kpi-accent kpi-ok"><small>Ускорение «Аналитики»</small><b class="ok num">${fmtX(scAn.rps_speedup_x)}</b><span class="kpi-sub">p95: ${ltInt(scAn.baseline_p95_ms)} → ${ltInt(scAn.optimized_p95_ms)} мс</span></div>` : ""}
+      ${scIn ? `<div class="metric kpi-accent kpi-ok"><small>Ускорение «Потока сделок»</small><b class="ok num">${fmtX(scIn.rps_speedup_x)}</b><span class="kpi-sub">${ltInt(scIn.baseline_trades_s)} → ${ltInt(scIn.optimized_trades_s)} тр/с</span></div>` : ""}
+    </div>
+    <div class="lt-charts-2">
+      <div class="lt-chart-card"><h3>1. RPS по сценариям: До vs После</h3>${svgCompareRps(cmp)}</div>
+      <div class="lt-chart-card"><h3>2. Задержка p95 (мс): До vs После</h3>${svgCompareP95(cmp)}</div>
+    </div>
+    ${stepCmpSvg ? `<div class="lt-chart-card" style="margin:14px 0"><h3>3. Кривая конкурентности Step-Up (c = 1..16): До vs После</h3>${stepCmpSvg}</div>` : ""}
+    <h3 style="margin:14px 0 8px">Детальное сравнение «До / После / Выигрыш»</h3>
+    <div class="grid" style="max-height:none">
+      <table>
+        <tr><th>Сценарий</th><th>RPS До → После</th><th>p50, мс До → После</th><th>p95, мс До → После</th><th>Сделок/с До → После</th><th>CH запр/req До → После</th><th>PG peak До → После</th></tr>
+        ${cmpRows}
+      </table>
+    </div>
+  </div>`;
+}
+
+// --- Управление UI сценариев, пресетов и polling ---
+function renderScenarioControls() {
+  const list = Array.isArray(ltState?.scenarios) && ltState.scenarios.length ? ltState.scenarios : LT_FALLBACK_SCENARIOS;
+  const busy = !!ltActiveJobId;
+
+  $("#ltScenarios").innerHTML = list.map(sc => {
+    const on = ltSelected.has(sc.id);
+    const desc = sc.description || sc.desc || "";
+    return `<div class="lt-sc-card ${on ? "" : "off"}">
+      <div class="lt-sc-top">
+        <label><input type="checkbox" data-lt-sc="${esc(sc.id)}" ${on ? "checked" : ""}><span>${esc(sc.title || ltScShort(sc.id))}</span></label>
+      </div>
+      <div class="lt-sc-desc">${esc(desc)}</div>
+      <div class="lt-sc-foot">
+        <code style="font-size:11px;color:var(--muted)">${esc(sc.id)}</code>
+        <button type="button" class="b alt sm" data-lt-one="${esc(sc.id)}" ${busy ? "disabled" : ""}>▶ Только этот</button>
+      </div>
+    </div>`;
+  }).join("");
+
+  $("#optScenarios").innerHTML = list.map(sc => {
+    const on = optSelected.has(sc.id);
+    return `<label class="lt-chip-cb"><input type="checkbox" data-opt-sc="${esc(sc.id)}" ${on ? "checked" : ""}>${esc(ltScShort(sc.id, sc.title))}</label>`;
+  }).join("");
+
+  document.querySelectorAll("input[data-lt-sc]").forEach(cb => cb.onchange = () => {
+    if (cb.checked) ltSelected.add(cb.dataset.ltSc); else ltSelected.delete(cb.dataset.ltSc);
+    cb.closest(".lt-sc-card")?.classList.toggle("off", !cb.checked);
+  });
+  document.querySelectorAll("button[data-lt-one]").forEach(btn => btn.onclick = () => {
+    startLoadtestJob("baseline", [btn.dataset.ltOne], $("#ltPreset").dataset.value || "quick");
+  });
+  document.querySelectorAll("input[data-opt-sc]").forEach(cb => cb.onchange = () => {
+    if (cb.checked) optSelected.add(cb.dataset.optSc); else optSelected.delete(cb.dataset.optSc);
+  });
+}
+
+function setLoadtestBusy(busy) {
+  ["#ltRunAll", "#ltClear", "#optRunCompare", "#optRunOnly", "#optClear"].forEach(s => { const el = $(s); if (el) el.disabled = busy; });
+  ["#ltStop", "#optStop"].forEach(s => { const el = $(s); if (el) el.disabled = !busy; });
+  document.querySelectorAll("button[data-lt-one]").forEach(b => b.disabled = busy);
+}
+
+function renderJobProgress(j) {
+  if (!j) return;
+  const isOptBox = j.engine === "optimized" || j.engine === "compare";
+  const prefix = isOptBox ? "opt" : "lt";
+  const otherPrefix = isOptBox ? "lt" : "opt";
+  const box = $("#" + prefix + "ProgressWrap");
+  if (box) box.style.display = "block";
+  const pctVal = Math.max(0, Math.min(100, Math.round(ltFin(j.progress_pct) ?? 0)));
+  const stMap = {running: "Выполняется", done: "Завершено", stopped: "Остановлено", error: "Ошибка"};
+  const engLabel = j.current_engine ? `${j.current_engine}` : j.engine;
+  const scLabel = j.current_scenario ? ltScShort(j.current_scenario) : "";
+  $("#" + prefix + "ProgTitle").innerHTML = `${j.status === "running" ? '<span class="spin">◐</span> ' : ""}${stMap[j.status] || esc(j.status)} · ${esc(engLabel)}${scLabel ? " · " + esc(scLabel) : ""}`;
+  $("#" + prefix + "ProgMeta").textContent = `${j.preset || "quick"} · ${ltFmt(j.elapsed_s, 1)} с`;
+  $("#" + prefix + "ProgPct").textContent = pctVal + "%";
+  $("#" + prefix + "Prog").style.width = pctVal + "%";
+  const logEl = $("#" + prefix + "Log");
+  if (logEl) {
+    const stick = logEl.scrollTop + logEl.clientHeight >= logEl.scrollHeight - 28;
+    logEl.textContent = (j.log || []).join("\n") || (j.status === "running" ? "Запуск сценариев…" : "Лог пуст.");
+    if (stick) logEl.scrollTop = logEl.scrollHeight;
+  }
+  const det = $("#" + prefix + "LogDetails");
+  if (det && j.status === "running") det.open = true;
+
+  const noticeEl = $("#" + prefix + "Notice");
+  if (noticeEl) noticeEl.innerHTML = j.error ? `<div class="notice bad">${esc(j.error)}</div>` : "";
+  const otherNotice = $("#" + otherPrefix + "Notice");
+  if (otherNotice) {
+    otherNotice.innerHTML = j.status === "running"
+      ? `<div class="notice">Сейчас выполняется прогон <b>${esc(j.engine)}</b> (${pctVal}%, ${ltFmt(j.elapsed_s, 1)} с). Дождитесь завершения или нажмите «Остановить».</div>`
+      : "";
+  }
+}
+
+function pollLoadtestJob(id) {
+  ltActiveJobId = id;
+  setLoadtestBusy(true);
+  clearInterval(ltPollTimer);
+  const tick = async () => {
+    try {
+      const j = await api("api/loadtest/job/" + encodeURIComponent(id));
+      ltActiveEngine = j.engine;
+      renderJobProgress(j);
+      if (j.baseline) { ltState = ltState || {}; ltState.last_baseline = j.baseline; renderBaselineResults(); }
+      if (j.optimized) { ltState = ltState || {}; ltState.last_optimized = j.optimized; }
+      if (j.comparison) { ltState = ltState || {}; ltState.comparison = j.comparison; }
+      if (j.baseline || j.optimized || j.comparison) renderOptResults();
+      if (j.status !== "running") {
+        clearInterval(ltPollTimer);
+        ltPollTimer = null;
+        ltActiveJobId = null;
+        setLoadtestBusy(false);
+        loadStatus();
+        loadLoadtestState();
+      }
+    } catch (e) {
+      clearInterval(ltPollTimer);
+      ltPollTimer = null;
+      ltActiveJobId = null;
+      setLoadtestBusy(false);
+    }
+  };
+  tick();
+  ltPollTimer = setInterval(tick, 750);
+}
+
+async function startLoadtestJob(engine, scenarios, preset) {
+  const noticeSel = engine === "baseline" ? "#ltNotice" : "#optNotice";
+  if (!scenarios || !scenarios.length) {
+    $(noticeSel).innerHTML = '<div class="notice bad">Выберите хотя бы один сценарий нагрузки.</div>';
+    return;
+  }
+  $(noticeSel).innerHTML = "";
+  try {
+    const res = await api("api/loadtest/run", {engine, scenarios, preset});
+    if (res?.id) pollLoadtestJob(res.id);
+  } catch (e) {
+    $(noticeSel).innerHTML = `<div class="notice bad">${esc(e.message)}</div>`;
+    loadLoadtestState();
+  }
+}
+
+async function stopLoadtestJob() {
+  if (!ltActiveJobId) return;
+  try { await api("api/loadtest/job/" + encodeURIComponent(ltActiveJobId) + "/stop", {}); }
+  catch (e) { /* прогон мог уже завершиться */ }
+}
+
+async function clearLoadtestSandbox(noticeSel) {
+  $(noticeSel).innerHTML = '<div class="notice">Очищаем данные песочницы sandbox-* в ClickHouse, PostgreSQL и MinIO…</div>';
+  try {
+    const r = await api("api/loadtest/clear", {});
+    const del = r?.deleted_minio_objects != null ? ` (удалено объектов MinIO: ${r.deleted_minio_objects})` : "";
+    $(noticeSel).innerHTML = `<div class="notice">Песочница очищена${esc(del)}. Рабочие данные DEMO-SIM сохранены.</div>`;
+    loadStatus();
+  } catch (e) {
+    $(noticeSel).innerHTML = `<div class="notice bad">${esc(e.message)}</div>`;
+  }
+}
+
+async function loadLoadtestState() {
+  try {
+    ltState = await api("api/loadtest/state");
+    renderScenarioControls();
+    renderOptCatalog();
+    renderBaselineResults();
+    renderOptResults();
+    if (ltState.active_job && ltState.active_job.status === "running") {
+      if (ltActiveJobId !== ltState.active_job.id) pollLoadtestJob(ltState.active_job.id);
+    } else {
+      if (!ltPollTimer) { ltActiveJobId = null; setLoadtestBusy(false); }
+      if (ltState.active_job) renderJobProgress(ltState.active_job);
+    }
+  } catch (e) {
+    const err = `<div class="card"><div class="notice bad">Не удалось загрузить состояние /api/loadtest/state: ${esc(e.message)}</div></div>`;
+    if ($("#ltResults")) $("#ltResults").innerHTML = err;
+    if ($("#optResults")) $("#optResults").innerHTML = err;
+  }
+}
+
+[["#ltPreset", "data-preset"], ["#optPreset", "data-preset"]].forEach(([sel, attr]) => {
+  const wrap = $(sel);
+  if (!wrap) return;
+  wrap.querySelectorAll(`button[${attr}]`).forEach(btn => btn.onclick = () => {
+    wrap.dataset.value = btn.getAttribute(attr);
+    wrap.querySelectorAll(`button[${attr}]`).forEach(b => {
+      const on = b === btn;
+      b.classList.toggle("on", on);
+      b.setAttribute("aria-checked", on ? "true" : "false");
+    });
+  });
+});
+$("#ltRunAll").onclick = () => startLoadtestJob("baseline", [...ltSelected], $("#ltPreset").dataset.value || "quick");
+$("#optRunOnly").onclick = () => startLoadtestJob("optimized", [...optSelected], $("#optPreset").dataset.value || "quick");
+$("#optRunCompare").onclick = () => startLoadtestJob("compare", [...optSelected], $("#optPreset").dataset.value || "quick");
+$("#ltStop").onclick = stopLoadtestJob;
+$("#optStop").onclick = stopLoadtestJob;
+$("#ltClear").onclick = () => clearLoadtestSandbox("#ltNotice");
+$("#optClear").onclick = () => clearLoadtestSandbox("#optNotice");
 
 
 loadStatus(); loadSide(); loadTests("db");

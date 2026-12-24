@@ -11,6 +11,8 @@ from . import advisory, analytics, jobs, recommendations as rec
 from .reference import load_reference
 from .stack import run_batch
 
+_FALLBACK_TICKERS = {1: "SBER", 2: "GAZP", 3: "LKOH", 4: "ROSN", 5: "GMKN"}
+
 
 def _pg(pg, sql, args=None):
     with pg.cursor() as cur:
@@ -115,44 +117,224 @@ def fill_demo(pg, ch, s3, log, with_day=True):
     return True
 
 
+def _pattern_shape(kind, rnd, noise_scale=1.0):
+    """Возвращает 20-минутный профиль (rel_prices, volumes) для одного из трёх типовых паттернов.
+
+    - 'A': импульсный рост с волной (совместим со старым DEMO-SIM SBER k=7; устойчивое продолжение вверх)
+    - 'B': V-образная просадка с отскоком (разнонаправленные продолжения -> ДИ пересекает 0)
+    - 'C': ступенчатое снижение с ростом объёма (устойчивое продолжение вниз)
+    """
+    rels = []
+    vols = []
+    for i in range(20):
+        jitter = 0.0 if i == 0 else rnd.gauss(0.0, 0.00022 * noise_scale)
+        v_mult = rnd.uniform(1.0 - 0.06 * noise_scale, 1.0 + 0.06 * noise_scale)
+        if kind == "A":
+            rel = 0.00024 * i + 0.00155 * math.sin(i * math.pi / 10.0) + jitter
+            vol = (80 + ((160 + i) * 7) % 90) * 2.2 * v_mult
+        elif kind == "B":
+            rel = -0.0095 * math.sin(i * math.pi / 19.0) + 0.0008 * math.sin(i * math.pi / 5.0) + jitter
+            spike = 2.3 if 7 <= i <= 12 else 1.0
+            vol = (95 + (i * 11) % 45) * spike * v_mult
+        else:  # 'C'
+            rel = -0.00060 * i - 0.0018 * math.sin(i * math.pi / 10.0) + jitter
+            vol = (85 + 9 * i + (i * 5) % 30) * v_mult
+        rels.append(rel)
+        vols.append(max(20, int(round(vol))))
+    return rels, vols
+
+
+def _continuation_steps(kind, tid, k, rnd):
+    """30-минутное продолжение (кумулятивные доходности от close[end]) после 20-мин паттерна."""
+    if kind == "A":
+        drift = rnd.uniform(0.00048, 0.00085)
+    elif kind == "C":
+        drift = -rnd.uniform(0.00045, 0.00082)
+    else:
+        # Паттерн B: половина исторических аналогов уходит вверх, половина — вниз (честный weak-сигнал)
+        sign = 1.0 if ((tid + k) % 2 == 0) else -1.0
+        drift = sign * rnd.uniform(0.00048, 0.00085)
+    cum = 0.0
+    out = []
+    for j in range(30):
+        step = drift + rnd.gauss(0.0, 0.00038)
+        cum += step
+        out.append(cum)
+    return out
+
+
+def _build_sim_session(tid, k, base):
+    """Строит непрерывный 180-минутный ряд (price, volume) для тикера tid и сессии k in 0..7."""
+    rnd = random.Random(202600 + tid * 97 + k * 13)
+    prices = [0.0] * 180
+    volumes = [100] * 180
+
+    cur = base * (1.0 + 0.005 * math.sin(k * 1.1 + tid * 0.7))
+
+    def fill_bridge(start_idx, end_idx):
+        nonlocal cur
+        for m in range(start_idx, end_idx):
+            pull = (base - cur) / base * 0.03
+            cur = max(base * 0.85, cur * (1.0 + pull + rnd.gauss(0.0, 0.00045)))
+            prices[m] = cur
+            volumes[m] = max(30, int(85 + (m * 13 + tid * 17 + k * 11) % 75))
+
+    def place_pattern(start_idx, kind, with_future=True, noise_scale=1.0):
+        nonlocal cur
+        anchor = prices[start_idx - 1] if start_idx > 0 else cur
+        rels, vols = _pattern_shape(kind, rnd, noise_scale=noise_scale)
+        for i in range(20):
+            prices[start_idx + i] = max(base * 0.80, anchor * (1.0 + rels[i]))
+            volumes[start_idx + i] = vols[i]
+        cur = prices[start_idx + 19]
+        if with_future:
+            cont = _continuation_steps(kind, tid, k, rnd)
+            end_anchor = cur
+            for j in range(30):
+                prices[start_idx + 20 + j] = max(base * 0.80, end_anchor * (1.0 + cont[j]))
+                volumes[start_idx + 20 + j] = max(30, int(110 + (j * 9 + tid * 7 + k * 5) % 80))
+            cur = prices[start_idx + 49]
+
+    if k < 7:
+        # В исторических сессиях k=0..6 размещаем все 3 паттерна (A, B, C) с 30-мин продолжением
+        shift = (k * 3 + tid * 5) % 9
+        start_a = 10 + shift              # 10..18, с продолжением до 59..67
+        start_b = 70 + (shift % 7)        # 70..76, с продолжением до 119..125
+        start_c = 128 + (shift % 3)       # 128..130, с продолжением до 177..179
+        b_noise = 0.35 + 0.28 * (k // 2)  # пары (0,1), (2,3), (4,5) дают точный баланс +1/-1
+
+        fill_bridge(0, start_a)
+        place_pattern(start_a, "A", with_future=True, noise_scale=1.0)
+        fill_bridge(start_a + 50, start_b)
+        place_pattern(start_b, "B", with_future=True, noise_scale=b_noise)
+        fill_bridge(start_b + 50, start_c)
+        place_pattern(start_c, "C", with_future=True, noise_scale=1.0)
+        fill_bridge(start_c + 50, 180)
+    else:
+        # В последней сессии k=7 (открывается в UI по умолчанию на 12:59):
+        # SBER (1), ROSN (4) -> паттерн A (reliable UP);
+        # GAZP (2) -> паттерн C (reliable DOWN);
+        # LKOH (3), GMKN (5) -> паттерн B (weak, ДИ пересекает 0).
+        # Кроме того, в середине сессии (72..91) встроен паттерн B для проверки weak на SBER.
+        final_map = {1: "A", 2: "C", 3: "B", 4: "A", 5: "B"}
+        final_kind = final_map.get(tid, ("A", "C", "B")[(tid - 1) % 3])
+        mid_kind = "B" if final_kind != "B" else "A"
+
+        fill_bridge(0, 72)
+        place_pattern(72, mid_kind, with_future=True, noise_scale=0.85)
+        fill_bridge(122, 160)
+        place_pattern(160, final_kind, with_future=False, noise_scale=0.30)
+
+    return prices, volumes
+
+
+def _load_ticker_meta(ch):
+    meta = {}
+    for r in ch.rows("""
+        SELECT ticker_id, any(instrument_id) AS instrument_id, any(ticker) AS ticker,
+               any(nominal_value) AS nominal_value, any(currency) AS currency,
+               any(lot_size) AS lot_size, any(tick_size) AS tick_size
+        FROM ref_session_instruments FINAL
+        GROUP BY ticker_id
+    """):
+        cur = r["currency"]
+        if isinstance(cur, bytes):
+            cur = cur.decode("utf-8", "ignore")
+        meta[int(r["ticker_id"])] = {
+            "instrument_id": int(r["instrument_id"]),
+            "ticker": str(r["ticker"]).strip(),
+            "nominal_value": str(r["nominal_value"]),
+            "currency": str(cur).strip() or "SUR",
+            "lot_size": int(r["lot_size"]),
+            "tick_size": str(r["tick_size"]),
+        }
+    return meta
+
+
 def fill_market_analysis_demo(ch, log):
-    """Непрерывные минутные серии для двух интерактивных аналитик, только DEMO-SIM."""
-    if ch.rows("SELECT count() n FROM market_trades WHERE source_id='DEMO-SIM'")[0]["n"]:
+    """Непрерывные минутные серии DEMO-SIM для всех бумаг из daily_bars (идемпотентно по тикерам)."""
+    daily_rows = ch.rows("""
+        SELECT ticker_id, max(trade_date) AS day, argMax(close, trade_date) AS price
+        FROM daily_bars FINAL
+        GROUP BY ticker_id
+        ORDER BY ticker_id
+    """)
+    if not daily_rows:
         return
-    last = ch.rows("SELECT max(trade_date) AS day FROM daily_bars FINAL WHERE ticker_id=1")[0]["day"]
-    close = ch.rows("SELECT argMax(close, trade_date) AS price FROM daily_bars FINAL WHERE ticker_id=1")[0]["price"]
-    base = float(close)
+    existing = {int(r["ticker_id"]) for r in ch.rows(
+        "SELECT DISTINCT ticker_id FROM market_trades WHERE source_id='DEMO-SIM'"
+    )}
+    missing = [r for r in daily_rows if int(r["ticker_id"]) not in existing]
+    if not missing:
+        return
+
+    last_day = max(r["day"] for r in daily_rows)
+    meta = _load_ticker_meta(ch)
     columns = ["source_id", "event_id", "ticker_id", "session_id", "event_time", "price", "quantity"]
     total = 0
+    added_names = []
+
+    for r in missing:
+        tid = int(r["ticker_id"])
+        added_names.append(meta.get(tid, {}).get("ticker") or _FALLBACK_TICKERS.get(tid, f"T{tid}"))
+
     for k in range(8):
-        day = last - timedelta(days=8 - k)
+        day = last_day - timedelta(days=8 - k)
         sid = 290000000000 + int(f"{day:%Y%m%d}")
-        load_reference(ch, [{"session_id": sid, "session_date": day, "start_at": f"{day}T10:00:00",
-                             "end_at": f"{day}T13:00:00", "venue": "DEMO-SIM (минутная история)", "status": "closed"}],
-                       [{"session_id": sid, "ticker_id": 1, "instrument_id": 1, "ticker": "SBER", "instrument_type": "stock",
-                         "nominal_value": "3", "currency": "SUR", "lot_size": 1, "tick_size": "0.01"}])
+        instruments = []
         rows = []
-        previous = base * (1 + 0.001 * math.sin(k))
-        for minute in range(180):
-            progress = minute / 179
-            if k in (2, 7):
-                change = 0.04 * progress + 0.0015 * math.sin(minute * math.pi / 10)
-            else:
-                change = (k - 3.5) * 0.003 * progress + 0.004 * math.sin(minute * math.pi / 17 + k)
-            price = base * (1 + change)
-            volume = 80 + (minute * 7 + (0 if k in (2, 7) else k * 13)) % 90
-            if k in (2, 7) and minute >= 150:
-                volume *= 3
-            for part, second in enumerate((5, 35)):
-                quantity = volume if part == 0 else max(1, volume // 2)
-                if k == 7 and minute in (20, 30, 40) and part == 0:
-                    quantity = 15000 + minute * 10
-                trade_price = Decimal(str(round(price + (-0.01 if part == 0 else 0.01), 2)))
-                rows.append(["DEMO-SIM", f"sim-{sid}-{minute}-{part}", 1, sid,
-                             datetime(day.year, day.month, day.day, 10, 0) + timedelta(minutes=minute, seconds=second),
-                             trade_price, quantity])
-            previous = price
+        for r in missing:
+            tid = int(r["ticker_id"])
+            base = float(r["price"])
+            info = meta.get(tid, {})
+            ticker_name = info.get("ticker") or _FALLBACK_TICKERS.get(tid, f"T{tid}")
+            instruments.append({
+                "session_id": sid,
+                "ticker_id": tid,
+                "instrument_id": info.get("instrument_id", tid),
+                "ticker": ticker_name,
+                "instrument_type": "stock",
+                "nominal_value": info.get("nominal_value", "1"),
+                "currency": info.get("currency", "SUR"),
+                "lot_size": info.get("lot_size", 1),
+                "tick_size": info.get("tick_size", "0.01"),
+            })
+            prices, volumes = _build_sim_session(tid, k, base)
+            for minute in range(180):
+                price = prices[minute]
+                vol = volumes[minute]
+                half_spread = max(0.01, round(price * 0.0002, 2))
+                for part, second in enumerate((5, 35)):
+                    quantity = vol if part == 0 else max(1, vol // 2)
+                    # Сохраняем крупные сделки SBER на k=7 для вкладки «Эффект бабочки»
+                    if tid == 1 and k == 7 and minute in (20, 30, 40) and part == 0:
+                        quantity = 15000 + minute * 10
+                    raw_p = price - half_spread if part == 0 else price + half_spread
+                    trade_price = Decimal(str(round(max(0.01, raw_p), 2)))
+                    rows.append([
+                        "DEMO-SIM",
+                        f"sim-{sid}-{tid}-{minute}-{part}",
+                        tid,
+                        sid,
+                        datetime(day.year, day.month, day.day, 10, 0) + timedelta(minutes=minute, seconds=second),
+                        trade_price,
+                        quantity,
+                    ])
+        load_reference(
+            ch,
+            [{
+                "session_id": sid,
+                "session_date": day,
+                "start_at": f"{day}T10:00:00",
+                "end_at": f"{day}T13:00:00",
+                "venue": "DEMO-SIM (минутная история)",
+                "status": "closed",
+            }],
+            instruments,
+        )
         ch.insert("market_trades", columns, rows)
         analytics.build_ohlcv(ch, sid)
         total += len(rows)
-    log(f"ClickHouse: 8 минутных сессий, {total} сделок DEMO-SIM для поиска аналогов и VWAP (смоделировано)")
+
+    log(f"ClickHouse: 8 минутных сессий, {len(missing)} бумаг ({', '.join(added_names)}), "
+        f"{total} сделок DEMO-SIM для поиска двойников и VWAP (смоделировано)")
